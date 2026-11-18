@@ -171,6 +171,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks label{display:flex;align-items:center;gap:7px;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .checks label:has(input:checked){border-color:var(--violet);background:var(--soft)}
+.txt{display:flex;flex-direction:column;gap:10px}
+.ptd{border:1px solid var(--line);border-radius:var(--r);padding:0 12px}
+.ptd summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 0;list-style:none;font-size:13px}
+.ptd summary::-webkit-details-marker{display:none}
+.ptd summary .hint{color:var(--dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.ptd summary::after{content:"Edit";font-weight:700;color:var(--violet-deep);font-size:12.5px}
+.ptd[open] summary::after{content:"Close"}
+.ptd[open]{padding-bottom:12px}
+.ptd .f+.f{margin-top:8px}
 .stylepick{display:flex;gap:6px;flex-wrap:wrap}
 .stylepick button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .stylepick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -434,12 +443,22 @@ function openClip(jid, cid) {
   showModal(`<div class="sheet"><button class="btn sm ghost x" data-act="close" aria-label="Close">${IC.x}</button><div class="cm">
     <div class="vid"><video src="/media/${esc(j.id)}/${esc(c.file)}?v=${c.version || 0}" controls autoplay playsinline></video></div>
     <div class="info">
-      <div><span class="pill">Score ${c.score || "—"}</span><h2 style="font-size:22px;margin-top:10px">${esc(c.title || c.hook || "Clip")}</h2>
-        ${c.description ? `<p style="color:var(--dim);margin:6px 0 0">${esc(c.description)}</p>` : ""}
-        ${(c.hashtags || []).length ? `<div class="tags" style="margin-top:8px">${c.hashtags.map(h => "#" + esc(h)).join(" ")}</div>` : ""}</div>
-      ${Object.keys(pt).length ? `<div class="sec"><h3>Post text, per platform</h3>${Object.entries(pt).map(([p, t]) => `<div class="ptxt">${plat(p)}<b style="margin-top:8px">${esc(t.title)}</b>${esc(t.caption || "")}<div class="tags">${(t.hashtags || []).map(h => "#" + esc(h)).join(" ")}</div></div>`).join("")}</div>` : ""}
+      <div><span class="pill">Score ${c.score || "—"}</span><h2 style="font-size:22px;margin-top:10px" id="t_head">${esc(c.title || c.hook || "Clip")}</h2></div>
       <div class="sec"><h3>Caption style</h3><div class="stylepick" id="spick">${styles.map(([k, l]) => `<button type="button" data-s="${esc(k)}" class="${k === c.style ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
         <button class="btn sm" style="margin-top:10px" data-act="rerender" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.refresh}Re-make with this style</button></div>
+      <div class="sec"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Description &amp; post text</h3><span class="pill ${c.text_by === "you" ? "ok" : ""}" id="t_by">${c.text_by === "you" ? "Edited by you" : c.text_by === "ai" ? "Written by AI" : "Not written yet"}</span></div>
+        <div class="txt">
+          <label class="f">Title<input type="text" id="t_title" maxlength="100" value="${esc(c.title || "")}"></label>
+          <label class="f">Description<textarea id="t_desc" rows="3" maxlength="2000">${esc(c.description || "")}</textarea></label>
+          <label class="f">Hashtags<input type="text" id="t_tags" value="${esc((c.hashtags || []).map(h => "#" + h).join(" "))}" placeholder="#gaming #clutch"></label>
+          ${["youtube", "instagram", "tiktok", "x"].map(p => { const t = pt[p] || {}; return `<details class="ptd"><summary>${plat(p)}<span class="hint">${t.title ? esc(t.title.slice(0, 48)) : "Uses the title and description above"}</span></summary>
+            <label class="f">Title<input type="text" id="pt_${p}_title" maxlength="280" value="${esc(t.title || "")}"></label>
+            <label class="f">Caption<textarea id="pt_${p}_caption" rows="3" maxlength="2200">${esc(t.caption || "")}</textarea></label>
+            <label class="f">Hashtags<input type="text" id="pt_${p}_tags" value="${esc((t.hashtags || []).map(h => "#" + h).join(" "))}"></label></details>`; }).join("")}
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="aiwrite" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.studio}Write with AI</button>
+          <button class="btn sm" data-act="savetext" data-j="${esc(j.id)}" data-c="${esc(c.id)}">Save text</button></div>
+        <p style="font-size:12.5px;color:var(--dim);margin:8px 0 0">The AI writes from what is said in the clip. Change anything, then press Save text: what is saved here is what gets posted.</p></div>
       <div class="sec"><h3>Post it</h3>
         ${S.accounts.length ? `<div class="checks" id="pacc">${S.accounts.map(a => `<label><input type="checkbox" value="${esc(a.id)}">${esc(BRAND[a.platform]?.[2] || a.platform)}: ${esc(a.name)}</label>`).join("")}</div>
           <div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="postnow" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.send}Post now</button>
@@ -450,6 +469,42 @@ function openClip(jid, cid) {
         <button class="btn danger" data-act="delclip" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.trash}Delete</button></div>
     </div></div></div>`);
   $("#spick").onclick = e => { const b = e.target.closest("button"); if (b) $("#spick").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  // first time a clip is opened with the AI set up: write its description and post text straight away
+  if (!c.text_by && S.status.ai?.ready && !S.status.ai?.problem) aiWrite(j.id, c.id, $("[data-act=aiwrite]"));
+}
+const PT = ["youtube", "instagram", "tiktok", "x"];
+const tagList = s => String(s || "").split(/[\s,]+/).map(t => t.replace(/^#/, "")).filter(Boolean);
+function fillText(c) {
+  if (!$("#t_title")) return;
+  $("#t_title").value = c.title || ""; $("#t_desc").value = c.description || "";
+  $("#t_tags").value = (c.hashtags || []).map(h => "#" + h).join(" ");
+  for (const p of PT) {
+    const t = (c.post_text || {})[p] || {};
+    $(`#pt_${p}_title`).value = t.title || ""; $(`#pt_${p}_caption`).value = t.caption || "";
+    $(`#pt_${p}_tags`).value = (t.hashtags || []).map(h => "#" + h).join(" ");
+    const hint = $(`#pt_${p}_title`).closest("details").querySelector("summary .hint");
+    if (hint) hint.textContent = t.title ? t.title.slice(0, 48) : "Uses the title and description above";
+  }
+  $("#t_head").textContent = c.title || c.hook || "Clip";
+  $("#t_by").textContent = c.text_by === "you" ? "Edited by you" : c.text_by === "ai" ? "Written by AI" : "Not written yet";
+  $("#t_by").className = "pill" + (c.text_by === "you" ? " ok" : "");
+}
+async function aiWrite(jid, cid, btn) {
+  if (btn) { btn.disabled = true; btn.lastChild.textContent = "Writing…"; }
+  try {
+    const job = await send(`/api/jobs/${jid}/clips/${cid}/write`);
+    const c = job.clips.find(x => x.id === cid);
+    const i = S.jobs.findIndex(x => x.id === jid); if (i >= 0) S.jobs[i] = job;
+    fillText(c); toast("Written by AI. Change anything you like, then press Save text.");
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.lastChild.textContent = "Write with AI"; } }
+}
+async function saveText(jid, cid) {
+  const body = {title: $("#t_title").value, description: $("#t_desc").value, hashtags: tagList($("#t_tags").value), post_text: {}};
+  for (const p of PT) body.post_text[p] = {title: $(`#pt_${p}_title`).value, caption: $(`#pt_${p}_caption`).value, hashtags: tagList($(`#pt_${p}_tags`).value)};
+  const job = await send(`/api/jobs/${jid}/clips/${cid}/text`, body, "PUT");
+  const i = S.jobs.findIndex(x => x.id === jid); if (i >= 0) S.jobs[i] = job;
+  fillText(job.clips.find(x => x.id === cid)); toast("Saved. This is the text that will be posted.");
 }
 function showModal(html) { $("#modal").innerHTML = `<div class="modal" data-act="backdrop">${html}</div>`; document.body.style.overflow = "hidden"; }
 function closeModal() { $("#modal").innerHTML = ""; document.body.style.overflow = ""; }
@@ -663,6 +718,8 @@ document.addEventListener("click", async e => {
     if (a === "openclip") return openClip(d.j, d.c);
     if (a === "deljob") { if (!confirm("Delete this video and all its clips?")) return; await send("/api/bulk/delete", {videos: [d.j]}); toast("Deleted."); return sync(true); }
     if (a === "delclip") { if (!confirm("Delete this clip?")) return; await api(`/api/jobs/${d.j}/clips/${d.c}`, {method: "DELETE"}); closeModal(); toast("Clip deleted."); return sync(true); }
+    if (a === "aiwrite") return aiWrite(d.j, d.c, b);
+    if (a === "savetext") { b.disabled = true; try { await saveText(d.j, d.c); } finally { b.disabled = false; } return; }
     if (a === "rerender") { const s = $("#spick button.on")?.dataset.s; await send(`/api/jobs/${d.j}/clips/${d.c}/render`, {style: s}); closeModal(); toast("Re-making the clip with the new style."); return sync(true); }
     if (a === "postnow" || a === "postlater") {
       const ids = [...document.querySelectorAll("#pacc input:checked")].map(x => x.value);

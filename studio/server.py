@@ -946,6 +946,38 @@ def rerender(jid: str, cid: str, body: dict = Body(...)):
     return jobs.public(job)
 
 
+def _clip_or_404(jid: str, cid: str):
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    return job, clip
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/write")
+def clip_write(jid: str, cid: str):
+    """The AI writes the clip's description and every platform's post text from what is said in it."""
+    from . import cliptext
+    job, clip = _clip_or_404(jid, cid)
+    if not config.ai_ready():
+        raise HTTPException(400, "Add your AI key in Settings, AI first.")
+    _throttle("write:" + ctx.uid(), 30, 600, "That's a lot of rewrites in a short time. Wait a few minutes.")
+    try:
+        cliptext.write(job, clip)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"The AI couldn't write it: {safe.friendly(e, 200)}")
+    return jobs.public(job)
+
+
+@app.put("/api/jobs/{jid}/clips/{cid}/text")
+def clip_text(jid: str, cid: str, body: dict = Body(...)):
+    """Your own changes to the title, description, hashtags and post text."""
+    from . import cliptext
+    job, clip = _clip_or_404(jid, cid)
+    cliptext.save(job, clip, body)
+    return jobs.public(job)
+
+
 @app.delete("/api/jobs/{jid}")
 def delete_job(jid: str):
     job = _job_or_404(jid)

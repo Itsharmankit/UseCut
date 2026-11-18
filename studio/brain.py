@@ -616,10 +616,15 @@ PLATFORM_GUIDE = {
 }
 
 
-def post_text(clip: dict, platform: str, creator_name: str = "") -> dict:
-    """Title, caption and hashtags written for one platform's audience. Raises if the AI is not set up or fails;
-    the caller then posts the clip's own title and description."""
-    name, guide = PLATFORM_GUIDE[platform]
+GENERAL_GUIDE = ("any short-video platform", "title: at most 70 characters, clear and catchy, true to what happens. "
+                 "caption: a description of 2 or 3 sentences saying what happens in the clip and why it is worth watching. "
+                 "hashtags: 5 to 8, fitting the topic of the clip.")
+
+
+def post_text(clip: dict, platform: str, creator_name: str = "", transcript: str = "") -> dict:
+    """Title, caption and hashtags written for one platform's audience ("general": the clip's own description).
+    Raises if the AI is not set up or fails; the caller then uses the clip's own title and description."""
+    name, guide = GENERAL_GUIDE if platform == "general" else PLATFORM_GUIDE[platform]
     prompt = (
         f"Write the post text for a short vertical video clip going on {name}.\n{guide}\n"
         "Write in English (or Hinglish in Roman letters if the clip's text is Hinglish). Never put links, @handles, "
@@ -631,6 +636,8 @@ def post_text(clip: dict, platform: str, creator_name: str = "") -> dict:
         f"What happens: {_safe(clip.get('description'), 400)}\n"
         f"Why it works: {_safe(clip.get('reason'), 200)}\n"
         f"Existing hashtags: {_safe(' '.join(clip.get('hashtags') or []), 200)}\n"
+        + (f"What is said in the clip, word for word: {_safe(transcript, 2500)}\n"
+           "Base everything on what is actually said in the clip.\n" if transcript else "")
     )
     out, _m, _u = ask_ai(prompt, POST_SCHEMA, purpose=f"Post text for {name}", timeout=60)
     if not isinstance(out, dict):

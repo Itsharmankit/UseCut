@@ -146,11 +146,14 @@ def _smart_text(job, clip, platform, creator):
     title and description are then posted."""
     from . import brain
     try:
+        made = clip.setdefault("post_text", {})
+        if made.get(platform):               # written already, or edited by hand on the clip: always used
+            return made[platform]
         if not accounts.settings().get("smart_captions", True) or platform not in brain.PLATFORM_GUIDE:
             return None
-        made = clip.setdefault("post_text", {})
         if platform not in made:
-            made[platform] = brain.post_text(clip, platform, creator.get("name", ""))
+            from .cliptext import spoken
+            made[platform] = brain.post_text(clip, platform, creator.get("name", ""), spoken(job, clip))
             jobs.save(job)
         return made[platform]
     except Exception:  # noqa: BLE001
