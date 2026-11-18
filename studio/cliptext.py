@@ -47,7 +47,7 @@ def write(job, clip) -> dict:
     c = creators.get(job.get("creator")) if job.get("creator") else None
     who, said = (c or {}).get("name", ""), spoken(job, clip)
     targets = ("general",) + PLATFORMS
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:      # gently: free AI keys allow only a few requests a minute
         futs = {p: pool.submit(ctx.bind(brain.post_text), clip, p, who, said) for p in targets}
     got, last = {}, None
     for p, f in futs.items():

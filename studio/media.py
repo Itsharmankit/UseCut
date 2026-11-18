@@ -77,6 +77,45 @@ def site_allowed(url: str) -> bool:
     return u.scheme in ("http", "https") and any(host == s or host.endswith("." + s) for s in config.ALLOWED_SITES)
 
 
+def _public_host(host: str) -> bool:
+    """A name or address out on the internet: never this computer or the local network."""
+    import ipaddress
+    import socket
+    host = (host or "").strip("[]").lower()
+    if not host or host == "localhost" or host.endswith((".local", ".localhost", ".internal", ".lan", ".home")):
+        return False
+    try:
+        addrs = {ipaddress.ip_address(host)}
+    except ValueError:
+        if "." not in host:
+            return False                     # a bare machine name on the local network
+        try:
+            addrs = {ipaddress.ip_address(a[4][0].split("%")[0]) for a in socket.getaddrinfo(host, None)}
+        except (OSError, ValueError):
+            return True                      # not resolvable here: the download will say so
+    return all(a.is_global for a in addrs)
+
+
+def video_link_ok(url: str) -> bool:
+    """Can a pasted video link be fetched? The known sites always. On your own computer (sign-in off: only you use
+    it), a link from any public website too: the downloader knows well over a thousand sites and finds the video on
+    many other pages. A server that other people sign in to keeps to the known sites."""
+    if site_allowed(url):
+        return True
+    if config.ACCOUNTS:
+        return False
+    from urllib.parse import urlparse
+    try:
+        u = urlparse(url.strip())
+    except ValueError:
+        return False
+    return u.scheme in ("http", "https") and _public_host(u.hostname or "")
+
+
+LINK_HELP = ("Paste a full link to a video page." if not config.ACCOUNTS else
+             "Paste a full link to a YouTube, Twitch, Kick, Instagram or X video.")
+
+
 def run(cmd, cwd=None, timeout=3600):
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
