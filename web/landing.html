@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is UseCut free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. UseCut is free and open source. You run it on your own computer or server, and there are no plans or fees."}}, {"@type": "Question", "name": "Which AI does it use?", "acceptedAnswer": {"@type": "Answer", "text": "Your own. Add an API key for Gemini, OpenAI, Grok, Claude or OpenRouter, or point it at a local model. Whatever the AI costs is between you and that provider."}}, {"@type": "Question", "name": "What happens without an AI key?", "acceptedAnswer": {"@type": "Answer", "text": "UseCut still makes clips, picking the loudest moments that have speech in them. Add a key and the AI chooses the moments and writes the hooks and titles."}}, {"@type": "Question", "name": "Which videos work best?", "acceptedAnswer": {"@type": "Answer", "text": "Anything with people talking and reacting: live streams, gaming VODs, podcasts, interviews. Links can be from YouTube, Twitch or Kick, or you can upload a video file. Captions are written from English speech."}}, {"@type": "Question", "name": "How long are the clips, and what shape?", "acceptedAnswer": {"@type": "Answer", "text": "Vertical 9:16, the shape Shorts, Reels and TikTok use. They run 15 to 60 seconds by default and you can set your own range. Choose a blurred fill, a zoomed frame or a centre crop."}}, {"@type": "Question", "name": "Can I change a clip afterwards?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open any clip to trim the start and end, rewrite the hook and title, or switch caption style and layout, then re-make it."}}, {"@type": "Question", "name": "Can I clip any streamer?", "acceptedAnswer": {"@type": "Answer", "text": "UseCut is a tool. You are responsible for having the right to clip and post a creator's content; most clipping programs ask you to follow the creator's own rules."}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
 <script src="/assets/gradient-ascii.js" defer></script>
 <style>
@@ -48,7 +48,7 @@ footer.site ul a{color:#9BA0B0;text-decoration:none;transition:color .15s ease}
 footer.site ul a:hover{color:#7C5CFF}
 footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#8C7B70}
 @media (max-width:760px){footer.site .fgrid{grid-template-columns:1fr 1fr}footer.site .fbrand{grid-column:1/-1}}
-body{margin:0;background:#fff;color:var(--text);font:16px/1.55 "Geist","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:#fff;color:var(--text);font:16px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
 svg{width:18px;height:18px;flex:none;fill:currentColor}
@@ -57,7 +57,7 @@ svg{width:18px;height:18px;flex:none;fill:currentColor}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r);border:1px solid var(--line-2);background:#fff;color:var(--text);
   font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .btn:hover{background:var(--muted);border-color:#CDD0DA}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}.btn.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}
+.btn.primary{background:linear-gradient(135deg,#8B5CFF,#5B5CFF);border-color:transparent;color:#fff}.btn.primary:hover{filter:brightness(1.08)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn.dark:hover{background:#272A35;border-color:#272A35}
 .btn.sm{height:38px;padding:0 14px;font-size:14px}
 .kicker{font-size:15px;font-weight:600;color:var(--deep);margin-bottom:12px}
@@ -99,7 +99,7 @@ header.nav .btn.cta{height:40px;padding:0 18px;border-radius:999px;font-size:15p
 .announce b svg{width:14px;height:14px}
 @keyframes pulse{50%{opacity:.3}}
 h1{font-size:clamp(30px,3.7vw,46px);line-height:1.08;letter-spacing:-.045em;font-weight:600;color:var(--ink)}
-h1 .hl{display:inline-block;background:var(--brand);color:var(--ink);padding:0 .22em .06em;border-radius:.24em;margin-top:.08em}
+h1 .hl{display:inline-block;background:linear-gradient(135deg,#8B5CFF,#5B5CFF);color:#fff;padding:0 .22em .06em;border-radius:.24em;margin-top:.08em}
 .lede{font-size:16px;color:var(--dim);margin:12px auto 18px;max-width:520px}
 .ask{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .bar{background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:6px;flex:0 1 560px;transition:border-color .2s ease}
@@ -161,7 +161,7 @@ h1 .hl{display:inline-block;background:var(--brand);color:var(--ink);padding:0 .
 .mock.result video{width:150px;aspect-ratio:9/16;border-radius:var(--r);object-fit:cover;background:var(--frame);display:block}
 .acts{display:flex;flex-direction:column;gap:8px}
 .acts span{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);font-weight:500;color:var(--text)}
-.acts span.pri{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.acts span.pri{background:linear-gradient(135deg,#8B5CFF,#5B5CFF);border-color:transparent;color:#fff}
 .mock .lab{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:10px}
 .field{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);color:var(--text);margin-bottom:10px}
 .field svg{color:var(--faint)}
@@ -169,7 +169,7 @@ h1 .hl{display:inline-block;background:var(--brand);color:var(--ink);padding:0 .
 .chips{display:flex;gap:8px;margin-bottom:14px}
 .chips span{flex:1;height:36px;border-radius:var(--r);border:1px solid var(--line);display:grid;place-items:center;font-weight:500;color:var(--dim)}
 .chips span.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.mock .go{height:44px;border-radius:var(--r);background:var(--brand);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.mock .go{height:44px;border-radius:var(--r);background:linear-gradient(135deg,#8B5CFF,#5B5CFF);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
 .src{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r);background:var(--soft);margin-bottom:14px}
 .src i{width:44px;height:44px;border-radius:var(--r-sm);background:linear-gradient(150deg,#f2b36b,#c9652f 55%,#3d1f14);flex:none}
 .src b{display:block;font-weight:600;color:var(--ink)}.src span{font-size:12px;color:var(--dim)}
@@ -189,7 +189,7 @@ h1 .hl{display:inline-block;background:var(--brand);color:var(--ink);padding:0 .
 .cliprow .th{width:46px;aspect-ratio:9/16;border-radius:6px;flex:none}
 .cliprow b{display:block;font-weight:600;color:var(--ink)}
 .cliprow span{font-size:12px;color:var(--dim)}
-.cliprow .sc{margin-left:auto;font-weight:700;font-size:13px;background:var(--brand);color:var(--ink);padding:3px 9px;border-radius:999px}
+.cliprow .sc{margin-left:auto;font-weight:700;font-size:13px;background:linear-gradient(135deg,#8B5CFF,#5B5CFF);color:#fff;padding:3px 9px;border-radius:999px}
 .judgebars{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:9px}
 .jb{display:grid;grid-template-columns:120px 1fr 28px;gap:10px;align-items:center;font-size:12px;color:var(--dim)}
 .jb .t{height:6px;border-radius:99px;background:var(--muted);overflow:hidden}
