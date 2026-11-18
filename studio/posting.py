@@ -52,8 +52,43 @@ def _mirror(p):
         jobs.save(job)
 
 
-def _next_slot(account_id, gap_min, cap):
-    """Earliest time that respects the gap between posts and the daily cap for this account."""
+def parse_times(text) -> list:
+    """'9:00, 13:30, 7pm' -> [(9, 0), (13, 30), (19, 0)], sorted, at most 12."""
+    import re
+    out = set()
+    for part in re.split(r"[,;\s]+", str(text or "").lower()):
+        m = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(am|pm)?", part.strip())
+        if not m:
+            continue
+        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), m.group(3)
+        if ap == "pm" and h < 12:
+            h += 12
+        if ap == "am" and h == 12:
+            h = 0
+        if 0 <= h <= 23 and 0 <= mi <= 59:
+            out.add((h, mi))
+    return sorted(out)[:12]
+
+
+def _next_timed_slot(account_id, times):
+    """UseCut posting schedule: the next of the chosen times of day that this account has nothing booked at."""
+    taken = {round((p.get("posted_at") or p["due_at"]) / 60) for p in _mine()
+             if p["account"] == account_id and p["status"] in OPEN + ("posted",)}
+    now = time.time()
+    for day in range(60):
+        lt = time.localtime(now + day * 86400)
+        for h, mi in times:
+            t = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, h, mi, 0, 0, 0, -1))
+            if t >= now + 30 and round(t / 60) not in taken:
+                return t
+    return now
+
+
+def _next_slot(account_id, gap_min, cap, times=None):
+    """Earliest time that respects the gap between posts and the daily cap for this account, or, when the creator
+    has posting times set, the next free one of those."""
+    if times:
+        return _next_timed_slot(account_id, times)
     mine = [p for p in _mine() if p["account"] == account_id and p["status"] in OPEN + ("posted",)]
     t = max(time.time(), max((p.get("posted_at") or p["due_at"] for p in mine), default=0) + gap_min * 60)
     for _ in range(30):
@@ -75,7 +110,7 @@ def enqueue(job, clip, account_ids, now=False) -> list:
             if any(p["job"] == job["id"] and p["clip"] == clip["id"] and p["account"] == aid
                    and p["status"] in OPEN + ("posted",) for p in _mine()):
                 continue  # never post the same clip to the same account twice
-            due = time.time() if now else _next_slot(aid, c["post_gap_min"], c["daily_cap"])
+            due = time.time() if now else _next_slot(aid, c["post_gap_min"], c["daily_cap"], parse_times(c.get("post_times")))
             p = {"id": secrets.token_hex(8), "user": ctx.uid(), "job": job["id"], "clip": clip["id"], "creator": job["creator"],
                  "account": aid, "account_name": acc["name"], "platform": acc["platform"], "status": "scheduled",
                  "due_at": due, "created": time.time(), "title": clip.get("title") or clip.get("hook") or "Clip",
@@ -145,6 +180,9 @@ def _post(p):
             rid, url = accounts.instagram_upload(acc, path, f"{title}\n\n{cap}", job["id"])
         elif acc["platform"] == "tiktok":
             rid, url = accounts.tiktok_upload(acc, path, f"{title}\n\n{cap}", creator["privacy"])
+        elif acc["platform"] == "x":
+            tagline = " ".join("#" + h for h in tags[:3])
+            rid, url = accounts.x_upload(acc, path, f"{title}\n\n{tagline}".strip())
         else:
             raise RuntimeError("That kind of account is no longer supported.")
         p.update(status="posted", posted_at=time.time(), remote_id=rid, url=url, error=None)

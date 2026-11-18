@@ -72,6 +72,8 @@ def _startup():
     jobs.start()
     live.start()
     posting.start()
+    from . import sources
+    sources.start()                  # clips new uploads from creators' own YouTube and Instagram
     from . import updates
     updates.start()                  # looks for a newer UseCut every minute, in the background
 
@@ -132,7 +134,7 @@ class Gate:
             # so another website cannot reach it through a made-up name that points at this machine.
             if not _own_address(req.headers.get("host", "")):
                 return await deny(403, "Open UseCut by its own address.")
-            if path == "/" or path == "/reset" or path.startswith("/auth/"):
+            if path == "/reset" or path.startswith("/auth/"):     # "/" is the website, with a button into the studio
                 return await deny(303, "", redirect="/app")
             if path.startswith("/api/auth/") and path != "/api/auth/me":
                 return await deny(404, "Not Found")
@@ -689,7 +691,7 @@ def get_job(jid: str):
 def link_preview(request: Request, url: str = ""):
     url = url.strip()[:500]
     if not media.site_allowed(url):
-        raise HTTPException(400, "Paste a full link to a YouTube, Twitch or Kick video.")
+        raise HTTPException(400, "Paste a full link to a YouTube, Twitch, Kick, Instagram or X video.")
     try:
         auth.throttle(f"preview:{_me(request).id}", 12, 60)
     except auth.AuthError:
@@ -713,7 +715,7 @@ def create_from_link(body: dict = Body(...)):
     _throttle("newjob:" + ctx.uid(), 30, 600)
     url = str(body.get("url", "")).strip()[:500]
     if not media.site_allowed(url):
-        raise HTTPException(400, "Paste a full link to a YouTube, Twitch or Kick video.")
+        raise HTTPException(400, "Paste a full link to a YouTube, Twitch, Kick, Instagram or X video.")
     try:
         media.check_youtube(url)          # YouTube is refusing us right now: say so, rather than queue a job that fails
     except media.YouTubeBlocked as e:
@@ -1197,7 +1199,20 @@ def edit_creator(cid: str, body: dict = Body(...)):
         profiles.refresh(cid, force=True)
     if body.get("auto_watch") and c.get("auto_watch") and not s:
         live.check_now(cid)    # if they are live right now, recording starts within seconds
+    if body.get("auto_uploads") and c.get("auto_uploads"):
+        from . import sources
+        sources.check_now(cid)  # note what is already there now, so the next upload is the first one clipped
     return c
+
+
+@app.post("/api/creators/{cid}/check-uploads")
+def check_uploads(cid: str):
+    from . import sources
+    if not creators.get(cid):
+        raise HTTPException(404, "No such creator")
+    _throttle("srccheck:" + ctx.uid(), 10, 600, "Give it a moment: UseCut just looked.")
+    sources.check_now(cid)
+    return {"ok": True}
 
 
 @app.post("/api/creators/{cid}/live")

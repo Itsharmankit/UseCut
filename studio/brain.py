@@ -611,6 +611,8 @@ PLATFORM_GUIDE = {
     "tiktok": ("TikTok", "title: at most 50 characters, casual, the way TikTok users write. "
                "caption: one short line of at most 100 characters, may use one emoji. hashtags: 3 to 5, "
                "including one trending-style tag such as fyp only if it fits."),
+    "x": ("X (Twitter)", "title: one punchy sentence of at most 200 characters that makes people want to watch, the way people "
+          "post on X. caption: leave short or empty. hashtags: 1 to 3."),
 }
 
 

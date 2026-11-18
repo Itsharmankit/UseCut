@@ -20,7 +20,9 @@ DEFAULTS = {"name": "", "channel": "", "style": "bounce", "layout": "blur", "cap
             "game": "",
             "trigger_words": "clip that, clip it",
             "autopost": False, "accounts": [], "post_min_score": 75, "post_gap_min": 45, "daily_cap": 6,
-            "privacy": "public", "post_footer": "", "rate_per_1k": 0.0, "channels": {}}
+            "privacy": "public", "post_footer": "", "rate_per_1k": 0.0, "channels": {},
+            # UseCut: clip new uploads from the creator's own channels, and post at set times of day
+            "auto_uploads": False, "upload_every_h": 3, "ig_source": "", "post_times": ""}
 PLATFORMS = ("youtube", "twitch", "kick")
 
 
@@ -42,7 +44,7 @@ def _fix(c: dict) -> dict:
         c["channel"] = next((ch[k] for k in PLATFORMS if k in ch), "")
     return c
 NUMERIC = {"min_len": (5, 120), "max_len": (10, 180), "max_clips": (1, 20), "min_score": (0, 100), "buffer_min": (5, 120), "live_per_hour": (1, 60), "ai_every_min": (1, 30), "auto_jump_pct": (20, 300), "must_clip_min": (0, 240), "min_gap_min": (0, 60),
-           "post_min_score": (0, 100), "post_gap_min": (5, 1440), "daily_cap": (1, 50)}
+           "post_min_score": (0, 100), "post_gap_min": (5, 1440), "daily_cap": (1, 50), "upload_every_h": (1, 24)}
 
 
 def root(cid) -> Path:
@@ -66,8 +68,13 @@ def _clean(data: dict) -> dict:
         if k in NUMERIC:
             lo, hi = NUMERIC[k]
             v = max(lo, min(hi, int(float(v))))
-        elif k in ("auto_watch", "autopost", "ai_only_on_spike"):
+        elif k in ("auto_watch", "autopost", "ai_only_on_spike", "auto_uploads"):
             v = bool(v)
+        elif k == "post_times":
+            from .posting import parse_times
+            v = ", ".join(f"{h:02d}:{m:02d}" for h, m in parse_times(v))
+        elif k == "ig_source":
+            v = str(v).strip()[:80] if re.fullmatch(r"[\w\-]{0,80}", str(v).strip()) else ""
         elif k == "channels":
             v = {p: str(u).strip()[:300] for p, u in (v.items() if isinstance(v, dict) else []) if p in PLATFORMS and str(u).strip()}
         elif k == "accounts":

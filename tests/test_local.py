@@ -28,7 +28,7 @@ def check(name, got, want=True):
 
 # ---- no sign-in anywhere
 check("the dashboard opens with no sign-in", c.get("/app").status_code, 200)
-check("the front page goes straight to the dashboard", (c.get("/").status_code, c.get("/").headers.get("location")), (303, "/app"))
+check("the front page is the website, with a way into the studio", (c.get("/").status_code, "/app" in c.get("/").text), (200, True))
 check("the sign-in page goes to the dashboard", (c.get("/login").status_code, c.get("/signup").status_code, c.get("/reset").status_code), (303, 303, 303))
 st = c.get("/api/status").json()
 check("the page is told there are no accounts", st["accounts"], False)
