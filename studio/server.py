@@ -421,7 +421,8 @@ def healthz():
 def brand(name: str):
     if not re.fullmatch(r"[\w\-]+\.(svg|png|ico|webp|jpg|mp4)", name) or not (WEB / "brand" / name).is_file():
         raise HTTPException(404)
-    return FileResponse(WEB / "brand" / name, headers={"Cache-Control": "public, max-age=604800, stale-while-revalidate=86400"})
+    # short: a new logo shows up within the hour (the pages also ask for it with a version, ?v=...)
+    return FileResponse(WEB / "brand" / name, headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/assets/{name}")
@@ -433,7 +434,7 @@ def asset(name: str):
 
 @app.get("/favicon.ico")
 def favicon():
-    return RedirectResponse("/brand/favicon.svg", 308)
+    return RedirectResponse("/brand/favicon.svg?v=uc3", 302)
 
 
 # ================================================================ sign up, sign in, sign out

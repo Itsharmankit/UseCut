@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UseCut Studio</title>
-<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=uc3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -229,7 +229,7 @@ code.copy{display:block;background:var(--bg);border:1px solid var(--line);border
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <a class="logo" href="/app" data-go="studio"><img src="/brand/favicon.svg" alt=""><span>Use<b>Cut</b></span></a>
+  <a class="logo" href="/app" data-go="studio"><img src="/brand/favicon.svg?v=uc3" alt=""><span>Use<b>Cut</b></span></a>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <div class="top-r">
     <button class="chip-ai" id="aichip" data-go="settings" data-tab="ai"><i></i><span>AI</span></button>
@@ -640,7 +640,7 @@ async function desktopAlerts() {
     for (const n of d.items.filter(n => !n.read).slice(0, 3)) {
       if (shown.has(n.id) || seen.includes(n.id)) continue;
       shown.add(n.id); seen.push(n.id);
-      const box = new Notification((n.kind === "live" ? "🔴 " : "") + n.title, {body: n.body || "UseCut", icon: "/brand/favicon.svg", tag: "uc-" + n.id});
+      const box = new Notification((n.kind === "live" ? "🔴 " : "") + n.title, {body: n.body || "UseCut", icon: "/brand/favicon.svg?v=uc3", tag: "uc-" + n.id});
       box.onclick = () => { window.focus(); box.close(); };
     }
     try { localStorage.setItem("uc-alerted", JSON.stringify(seen.slice(-200))); } catch {}
