@@ -970,6 +970,22 @@ def clip_write(jid: str, cid: str):
     return jobs.public(job)
 
 
+@app.post("/api/jobs/{jid}/clips/{cid}/hook")
+def clip_hook(jid: str, cid: str):
+    """The AI suggests the top text for a clip, or "" if the clip is better without it. Nothing is saved: the
+    person sees it in the box and presses Save and re-make the video."""
+    from . import brain, cliptext
+    job, clip = _clip_or_404(jid, cid)
+    if not config.ai_ready():
+        raise HTTPException(400, "Add your AI key in Settings, AI first.")
+    _throttle("write:" + ctx.uid(), 30, 600, "That's a lot of rewrites in a short time. Wait a few minutes.")
+    try:
+        hook = brain.hook_text(clip, cliptext.spoken(job, clip))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"The AI couldn't write it: {safe.friendly(e, 200)}")
+    return {"hook": hook}
+
+
 @app.put("/api/jobs/{jid}/clips/{cid}/text")
 def clip_text(jid: str, cid: str, body: dict = Body(...)):
     """Your own changes to the title, description, hashtags and post text."""
