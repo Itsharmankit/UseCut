@@ -571,6 +571,7 @@ A streamer often puts a small picture of their own webcam in a corner of the str
 Is the streamer's own face on this frame? A real person, filmed by a camera, sitting in a room. Not a
 character in the game, not a picture inside a game menu, not someone in a video the game is playing.
 
+Give the webcam box as PERCENTAGES of the whole frame, 0 to 100, never pixels: x+w and y+h are at most 100.
 Answer in one line and nothing else:
   CAM x=..% y=..% w=..% h=..%     the webcam picture, as parts of the whole frame; x,y is its top left corner
   NO CAM                         there is no webcam on this frame"""
@@ -591,9 +592,20 @@ def look_for_facecam(jpeg: bytes, timeout=None) -> dict:
         return {"looked": False, "box": None}
     if sent or wrote:
         usage.record(sent, wrote, "Webcam: one frame")
+    # Each value is read by its own name: models sometimes give them out of order, or repeat one.
+    named = {}
+    for k, v in re.findall(r"\b([xywh])\s*=\s*(\d+(?:\.\d+)?)", text or "", re.I):
+        named.setdefault(k.lower(), v)
     m = _FACE_BOX.search(text or "")
-    if m:
-        x, y, w, h = (max(0.0, min(1.0, float(v) / 100.0)) for v in m.groups())
+    if m or len(named) == 4:
+        vals = [float(v) for v in (m.groups() if m else (named[k] for k in "xywh"))]
+        # Some models (Gemini among them) answer on their own 0-1000 grid even when asked for percent:
+        # "x=677 w=322" is 67.7% and 32.2%. Anything over 100 can only be that.
+        scale = 1000.0 if max(vals) > 100 else 100.0
+        x, y, w, h = (max(0.0, min(1.0, v / scale)) for v in vals)
+        w, h = min(w, 1.0 - x), min(h, 1.0 - y)
+        if w <= 0 or h <= 0:
+            return {"looked": False, "box": None}
         return {"looked": True, "box": (x, y, w, h)}
     said_no = re.search(r"\bno\s*(?:web\s*-?\s*)?cam\b|\bnot\s+(?:visible|there|present)\b", text or "", re.I)
     if said_no:
