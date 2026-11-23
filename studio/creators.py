@@ -27,9 +27,8 @@ PLATFORMS = ("youtube", "twitch", "kick")
 
 
 def platform_key(url: str) -> str:
-    from urllib.parse import urlparse
-    h = (urlparse(url if "://" in url else "https://" + url).hostname or "").lower()
-    return "youtube" if "youtube" in h or h == "youtu.be" else "twitch" if "twitch" in h else "kick" if "kick" in h else ""
+    from .profiles import platform_of        # the strict check: the real sites only, never a look-alike name
+    return platform_of(url).lower()
 
 
 def _fix(c: dict) -> dict:

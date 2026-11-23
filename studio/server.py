@@ -5,6 +5,7 @@ Everything under /api, /media and /oauth needs a session, except /api/auth/* and
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import shutil
@@ -330,7 +331,7 @@ def landing():
     m = f.stat().st_mtime
     if _LANDING.get("m") != m:
         html = f.read_text(encoding="utf-8").replace("{{SITE}}", config.PUBLIC_URL)
-        _LANDING.update(m=m, html=html, etag='"' + hashlib.md5(html.encode()).hexdigest() + '"')
+        _LANDING.update(m=m, html=html, etag='"' + hashlib.md5(html.encode(), usedforsecurity=False).hexdigest() + '"')
     # fresh for five minutes; after that a CDN or browser may show its copy while it quietly fetches the new one
     return HTMLResponse(_LANDING["html"], headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
                                                    "ETag": _LANDING["etag"]})
@@ -1503,10 +1504,42 @@ def add_posts(body: dict = Body(...)):
     clip = next((c for c in job["clips"] if c["id"] == body.get("clip")), None) if job else None
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
-    made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")))
+    at = _when(body.get("at")) if body.get("at") not in (None, "") else None
+    made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=at)
     if not made:
         raise HTTPException(400, "Nothing was queued. Pick at least one account this clip has not already gone to.")
     return {"queued": len(made)}
+
+
+def _when(v) -> float:
+    """A posting time from the page (seconds since 1970): now at the earliest, a year ahead at the latest."""
+    try:
+        t = float(v)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "That posting time isn't valid.")
+    if not math.isfinite(t) or t > time.time() + 366 * 86400:
+        raise HTTPException(400, "Pick a time within the next year.")
+    return max(time.time(), t)
+
+
+@app.post("/api/posts/many")
+def add_many_posts(body: dict = Body(...)):
+    """Many clips on the schedule at once, one every so many minutes, best first."""
+    _throttle("postmany:" + ctx.uid(), 20, 600)
+    pairs = _pairs([str(p).split(".", 1) for p in (body.get("clips") or [])[:300] if "." in str(p)])
+    ids = [str(a) for a in (body.get("accounts") or [])][:20]
+    if not pairs:
+        raise HTTPException(400, "No clips match. Lower the viral chance or pick another video.")
+    if not ids:
+        raise HTTPException(400, "Pick at least one account.")
+    try:
+        gap = int(body.get("gap_min"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Pick how far apart the posts go.")
+    r = posting.schedule_many(pairs, ids, _when(body.get("start")), max(5, min(1440, gap)))
+    if not r["queued"]:
+        raise HTTPException(400, "Nothing was scheduled: those clips are already scheduled or posted to those accounts.")
+    return r
 
 
 @app.post("/api/posts/{pid}/{action}")

@@ -66,7 +66,8 @@ def main() -> int:
                 ("the storage folder: full drive, open, move", ["tests/test_storage.py"]),
                 ("security: visitor address, email addresses, Google sign-in, prompts", ["tests/test_hardening.py"]),
                 ("long logs, the machine monitor, failed recordings, admin day totals", ["tests/test_robustness.py"]),
-                ("a clip's description and post text", ["tests/test_cliptext.py"])]
+                ("a clip's description and post text", ["tests/test_cliptext.py"]),
+                ("where the audience went wild: chat replay, most replayed", ["tests/test_crowd.py"])]
         for name, args in runs:
             print(f"\n=== {name} ===", flush=True)
             r = subprocess.run([sys.executable, *args], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")

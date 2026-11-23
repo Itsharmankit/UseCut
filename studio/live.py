@@ -19,9 +19,6 @@ _NICK = re.compile(r"(?m)^:([A-Za-z0-9_]{2,25})!")
 SESSIONS: dict = {}
 SEG_SEC = 6           # length of each buffer piece
 PAD = 8               # seconds kept either side of a clip so it can be re-trimmed later
-CHECK_EVERY = 180     # look at the stream every 3 minutes...
-QUIET_MAX = 600       # ...but only ask the AI when something happened, or at most every 10 minutes when calm
-WINDOW = 240          # seconds of transcript shown to the AI per check
 CHAT_KEEP = 600       # seconds of chat names kept: only the last few minutes are ever read
 SR = 16000
 
@@ -136,14 +133,12 @@ class Session:
         self.chat_total = 0
         self.chat_on = False
         self.last_check = 0.0
-        self.words_at_check = 0
         self.checks = 0
         self.rejected = 0
         self.verdicts = []
         self.last_trigger = -999.0
         self.started_at = time.time()
         self.skipped = 0
-        self.last_ai = 0.0
         self.tokens = 0
         self.manual = []
         self.n = 0
@@ -152,7 +147,6 @@ class Session:
         self.last_said = -999.0
         self.last_spike = -999.0      # when the last jump was sent to the AI (stream seconds)
         self.base = {}                # running averages the jumps are measured against, shown on the card
-        self.spikes = 0
         self.game = ""                # which game this stream is, when it can be told
         self.facecam_box = None       # where the webcam is, found once the first clip is made
         self.facecam_checked = False  # the look is made once, even when it finds nothing
@@ -352,26 +346,6 @@ class Session:
             self.chat_on = False
             self.stop_flag.wait(5)
 
-    def _chat_spike(self, s, e):
-        """True if chat was at least 3x busier than usual during (and just after) these seconds.
-
-        The crowd is counted as people, not messages: ten people saying "GG" is a reaction, one
-        person saying "GG" ten times is a bot."""
-        elapsed = self.samples / SR
-        if not self.chat_total or elapsed < 60:
-            return False
-        avg = self.chat_total / elapsed
-        a, b = int(s), int(e) + 6
-        rate = sum(self.chat.get(t, 0) for t in range(a, b + 1)) / (b - a + 1)
-        if rate <= max(3 * avg, 1.0):
-            return False
-        people = self.chat_people()
-        if not people:
-            return True
-        p_avg = sum(len(v) for v in people.values()) / max(1, len(people))
-        p_rate = sum(len(people.get(t, ())) for t in range(a, b + 1)) / (b - a + 1)
-        return p_rate >= max(2.0, 1.5 * p_avg)
-
     def chat_people(self):
         """Second -> how many different people were talking, where that is known.
 
@@ -442,7 +416,6 @@ class Session:
         if why and not self.spike and n - self.last_spike >= self.AUTO_GAP:
             self.spike = {"t": float(n - 3), "why": ", ".join(why)}
             self.last_spike = n
-            self.spikes += 1
 
     def _ai_check(self, window=None, why=None):
         """Judge 1 reads only the words. If it finds a moment, judge 2 reads only the loudness and chat activity
@@ -805,7 +778,6 @@ def start_session(creator: dict, url=None) -> dict:
 
 def _watch_user(uid):
     """Start recording any of this user's auto-record creators who have gone live."""
-    from . import profiles
     with ctx.as_user(uid):
         try:
             todo = [c for c in creators.all_creators() if c["auto_watch"] and c["channel"]]

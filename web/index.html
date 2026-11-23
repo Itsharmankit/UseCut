@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UseCut Studio</title>
+<script>try { const t = localStorage.getItem("uc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=uc3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +17,26 @@
   --grad:linear-gradient(135deg,#8B5CFF 0%,#5B5CFF 100%);
   --good:#14946A;--good-soft:#E3F6EE;--bad:#D93445;--bad-soft:#FDECEE;--warn:#B76E00;--warn-soft:#FFF4DE;--live:#F0364B;
   --r-xl:24px;--r-lg:18px;--r:12px;--r-sm:9px;
+  --hover:#ECE9F8;--soft-2:#F3F1FB;--topbar:rgba(246,245,251,.86);--on-ink:#FFFFFF;--shadow:rgba(14,15,26,.15);
+}
+/* Dark: follows the computer's setting, unless Light or Dark was picked with the button in the top bar. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --ink:#ECEBF7;--ink-2:#C4C3DA;--dim:#9A9DB5;--faint:#71748E;
+  --bg:#0D0E17;--card:#171826;--line:#262839;--line-2:#34364C;--soft:#221E3D;
+  --violet:#8F75FF;--violet-deep:#B1A0FF;
+  --good:#3DD39A;--good-soft:#11302A;--bad:#FF6B78;--bad-soft:#3A1820;--warn:#F2B44A;--warn-soft:#3A2A10;
+  --hover:#23253A;--soft-2:#1C1D2D;--topbar:rgba(13,14,23,.86);--on-ink:#0E0F1A;--shadow:rgba(0,0,0,.5);
+}}
+:root[data-theme=dark]{
+  --ink:#ECEBF7;--ink-2:#C4C3DA;--dim:#9A9DB5;--faint:#71748E;
+  --bg:#0D0E17;--card:#171826;--line:#262839;--line-2:#34364C;--soft:#221E3D;
+  --violet:#8F75FF;--violet-deep:#B1A0FF;
+  --good:#3DD39A;--good-soft:#11302A;--bad:#FF6B78;--bad-soft:#3A1820;--warn:#F2B44A;--warn-soft:#3A2A10;
+  --hover:#23253A;--soft-2:#1C1D2D;--topbar:rgba(13,14,23,.86);--on-ink:#0E0F1A;--shadow:rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
-html{color-scheme:light}
+html{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--violet-deep)}
@@ -27,21 +45,21 @@ h1,h2,h3{margin:0;letter-spacing:-.02em}
 svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(246,245,251,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:var(--topbar);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1240px;margin:0 auto;padding:0 20px;height:66px;display:flex;align-items:center;gap:22px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:19px;letter-spacing:-.03em}
 .logo img{width:32px;height:32px}
 .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 .tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;text-decoration:none}
-.tab:hover{background:#ECE9F8;color:var(--ink)}
-.tab.on{background:var(--ink);color:#fff}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab.on{background:var(--ink);color:var(--on-ink)}
 .tab .n{font-size:11px;background:var(--live);color:#fff;border-radius:999px;padding:1px 7px}
 .top-r{display:flex;align-items:center;gap:8px}
-.chip-ai{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);cursor:pointer}
+.chip-ai{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);cursor:pointer}
 .chip-ai i{width:8px;height:8px;border-radius:50%;background:var(--good)}
 .chip-ai.bad i{background:var(--bad)}
-.iconbtn{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}
+.iconbtn{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
 .iconbtn:hover{border-color:var(--line-2)}
 .iconbtn .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--live);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 
@@ -63,13 +81,13 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @media (max-width:640px){.g4,.g3,.g2{grid-template-columns:1fr}.head h1{font-size:24px}.chip-ai span{display:none}.top-in{gap:12px;padding:0 16px}.logo span{display:none}.wrap{padding:20px 16px 60px}}
 
 /* ---------- buttons and fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .btn:hover{border-color:var(--ink-2)}
 .btn.pri{background:var(--grad);border-color:transparent;color:#fff}
 .btn.pri:hover{filter:brightness(1.08)}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .btn.ghost{border-color:transparent;background:transparent}
-.btn.ghost:hover{background:#ECE9F8}
+.btn.ghost:hover{background:var(--hover)}
 .btn.danger{color:var(--bad)}
 .btn.danger:hover{border-color:var(--bad)}
 .btn.sm{height:32px;padding:0 12px;font-size:13px}
@@ -77,12 +95,12 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .f .hint{font-weight:400;color:var(--dim);font-size:12.5px}
-input[type=text],input[type=url],input[type=password],input[type=number],select,textarea{height:42px;border:1px solid var(--line-2);border-radius:var(--r);background:#fff;padding:0 12px;font-size:14px;width:100%;outline:none}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=datetime-local],select,textarea{height:42px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--card);padding:0 12px;font-size:14px;width:100%;outline:none}
 textarea{height:auto;padding:10px 12px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
 .fields{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (max-width:640px){.fields{grid-template-columns:1fr}}
-.sw{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;background:#fff}
+.sw{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;background:var(--card)}
 .sw:hover{border-color:var(--line-2)}
 .sw input{position:absolute;opacity:0;pointer-events:none}
 .sw .knob{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line-2);position:relative;transition:background .15s;margin-top:1px}
@@ -109,12 +127,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .hero h1{font-size:44px;font-weight:800;line-height:1.08;letter-spacing:-.035em}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,#C9F24A,#9CF0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero>p{color:#C3C3DD;margin:12px auto 26px;max-width:580px}
-.drop{max-width:760px;margin:0 auto;background:#fff;border-radius:var(--r-lg);padding:8px;display:flex;gap:8px;color:var(--ink)}
+.drop{max-width:760px;margin:0 auto;background:var(--card);border-radius:var(--r-lg);padding:8px;display:flex;gap:8px;color:var(--ink)}
 .drop input{border:0!important;height:52px;font-size:16px;box-shadow:none!important}
 .drop .btn{height:52px;padding:0 22px;font-size:15px}
 .hero .opts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
 .hero .opts select,.hero .opts .btn{height:36px;width:auto;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600;padding:0 12px}
-.hero .opts select option{color:var(--ink)}
+.hero .opts select option{color:var(--ink);background:var(--card)}
+/* an open drop-down list takes the theme's colours, so it is never white text on white in dark mode */
+select option,select optgroup{color:var(--ink);background:var(--card)}
 .hero .opts .btn:hover{background:rgba(255,255,255,.18)}
 .hero.drag{outline:3px dashed var(--lime);outline-offset:-10px}
 @media (max-width:640px){.hero{padding:36px 16px 22px}.hero h1{font-size:30px}.drop{flex-direction:column}}
@@ -125,7 +145,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .jobs{display:flex;flex-direction:column}
 .job{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .job:first-child{border-top:0}
-.job .th{width:96px;height:54px;border-radius:10px;background:#E9E6F7 center/cover;flex:none;display:grid;place-items:center;color:var(--faint)}
+.job .th{width:96px;height:54px;border-radius:10px;background:var(--hover) center/cover;flex:none;display:grid;place-items:center;color:var(--faint)}
 .job .tx{flex:1;min-width:180px}
 .job .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .job .tx span{font-size:13px;color:var(--dim)}
@@ -136,7 +156,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .filters select{width:auto;height:38px;border-radius:999px}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
-.clip{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
 .clip:hover{border-color:var(--violet)}
 .clip:disabled{cursor:default}
 .clip .cv{aspect-ratio:9/16;background:#1A1A2E center/cover;position:relative}
@@ -148,14 +168,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .clip .ct{padding:12px 14px}
 .clip .ct b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35}
 .clip .ct span{font-size:12px;color:var(--dim)}
-.clip .wait{aspect-ratio:9/16;display:grid;place-items:center;color:var(--dim);font-size:13px;background:repeating-linear-gradient(45deg,#F3F1FB,#F3F1FB 10px,#ECE9F8 10px,#ECE9F8 20px)}
+.clip .wait{aspect-ratio:9/16;display:grid;place-items:center;color:var(--dim);font-size:13px;background:repeating-linear-gradient(45deg,var(--soft-2),var(--soft-2) 10px,var(--hover) 10px,var(--hover) 20px)}
 
 /* ---------- modal */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(14,15,26,.55);display:grid;place-items:center;padding:20px;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
-.sheet{background:#fff;border-radius:var(--r-xl);width:min(1000px,100%);max-height:calc(100vh - 40px);overflow:auto;position:relative}
+.sheet{background:var(--card);border-radius:var(--r-xl);width:min(1000px,100%);max-height:calc(100vh - 40px);overflow:auto;position:relative}
 .sheet.narrow{width:min(720px,100%)}
-.sheet .x{position:absolute;top:14px;right:14px;z-index:2;background:#fff}
+.sheet .x{position:absolute;top:14px;right:14px;z-index:2;background:var(--card)}
 .sheet-h{padding:24px 26px 0}
 .sheet-b{padding:20px 26px 26px}
 .cm{display:grid;grid-template-columns:340px 1fr}
@@ -181,8 +201,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .ptd[open]{padding-bottom:12px}
 .ptd .f+.f{margin-top:8px}
 .stylepick{display:flex;gap:6px;flex-wrap:wrap}
-.stylepick button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.stylepick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stylepick button{border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.stylepick button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 
 /* ---------- sources, schedule, accounts */
 .src{display:flex;flex-direction:column;gap:14px}
@@ -192,7 +212,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .src-h b{font-size:16px}
 .src-h .sub{font-size:13px;color:var(--dim)}
 .plats{display:flex;gap:6px;flex-wrap:wrap}
-.plat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink-2);background:#fff}
+.plat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink-2);background:var(--card)}
 .plat i{width:16px;height:16px;border-radius:4px;display:grid;place-items:center}
 .plat svg{width:10px;height:10px;fill:#fff}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -208,6 +228,19 @@ td{padding:12px;border-top:1px solid var(--line);vertical-align:middle}
 .acc-list div b{flex:1}
 .setup{border-top:1px dashed var(--line-2);padding-top:14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
 .setup ol{margin:0;padding-left:20px;color:var(--ink-2)}
+.wiz{display:flex;flex-direction:column;gap:14px}
+.wiz h3{margin:0;font-size:18px}
+.wiz p{margin:0;color:var(--ink-2);line-height:1.55}
+.wiz .btn{align-self:flex-start}
+.wiz-bar{display:flex;gap:6px}
+.wiz-bar i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.wiz-bar i.on{background:var(--violet)}
+.wiz-n{color:var(--dim)}
+.wiz-note{font-size:13px;color:var(--warn)!important}
+.wiz-copy{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+.wiz-copy span{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.wiz-copy code{flex:1;font-size:12.5px;overflow-wrap:anywhere}
+.wiz-copy .btn{align-self:center}
 code.copy{display:block;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;font-size:12.5px;overflow-wrap:anywhere}
 .log{max-height:200px;overflow:auto;font-size:13px;border:1px solid var(--line);border-radius:var(--r);padding:6px 12px}
 .log div{padding:6px 0;border-top:1px solid var(--line)}
@@ -216,24 +249,29 @@ code.copy{display:block;background:var(--bg);border:1px solid var(--line);border
 .set-grid{display:grid;grid-template-columns:220px 1fr;gap:24px}
 .set-nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:90px;align-self:start}
 .set-nav button{text-align:left;border:1px solid transparent;background:transparent;padding:10px 14px;border-radius:var(--r);font-weight:600;cursor:pointer;color:var(--ink-2)}
-.set-nav button:hover{background:#ECE9F8}
-.set-nav button.on{background:#fff;color:var(--ink);border-color:var(--line)}
+.set-nav button:hover{background:var(--hover)}
+.set-nav button.on{background:var(--card);color:var(--ink);border-color:var(--line)}
 @media (max-width:820px){.set-grid{grid-template-columns:1fr}.set-nav{flex-direction:row;overflow-x:auto;position:static}}
 
 /* ---------- popovers and toasts */
-.pop{position:fixed;right:20px;top:72px;width:360px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 20px 50px rgba(14,15,26,.15);z-index:40;overflow:hidden}
+.pop{position:fixed;right:20px;top:72px;width:360px;max-width:calc(100vw - 40px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 20px 50px var(--shadow);z-index:40;overflow:hidden}
 .pop-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
 .pop-l{max-height:420px;overflow:auto}
 .nt{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13.5px}
 .nt.new{background:var(--soft)}
 .nt small{display:block;color:var(--faint);margin-top:2px}
 #toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center}
-.toast{background:var(--ink);color:#fff;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;animation:up .2s;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 40px)}
+.toast{background:var(--ink);color:var(--on-ink);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500;animation:up .2s;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 40px)}
 .toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
 .toast.bad::before{background:#FF6B78}
 @keyframes up{from{transform:translateY(10px);opacity:0}}
 .banner{display:flex;gap:12px;align-items:center;background:var(--warn-soft);color:#6B4100;border-radius:var(--r);padding:12px 16px;margin-bottom:18px;font-size:14px;flex-wrap:wrap}
 .banner .btn{margin-left:auto}
+/* ---------- theme button */
+.theme-btn svg{width:17px;height:17px}
+/* the dark hero panel gets an edge, so it does not melt into a dark page */
+:root[data-theme=dark] .hero{box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{box-shadow:inset 0 0 0 1px var(--line-2)}}
 </style>
 </head>
 <body>
@@ -242,6 +280,7 @@ code.copy{display:block;background:var(--bg);border:1px solid var(--line);border
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <div class="top-r">
     <button class="chip-ai" id="aichip" data-go="settings" data-tab="ai"><i></i><span>AI</span></button>
+    <button class="iconbtn theme-btn" id="themebtn" aria-label="Theme"></button>
     <button class="iconbtn" id="bell" aria-label="Notifications"></button>
   </div>
 </div></header>
@@ -307,7 +346,7 @@ const opt = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}" ${Str
 
 /* ---------------------------------------------------------------- state and routes */
 const S = {status: null, jobs: [], creators: [], accounts: [], v: "", view: "studio", tab: "", ov: null, prefs: null, apps: null, setupOpen: "", filter: "",
-           opts: {style: "bounce", layout: "blur", max_clips: 6, creator: ""}};
+           opts: {style: "bounce", layout: "blur", max_clips: 6, per_hour: 0, min_score: 70, creator: ""}};
 const VIEWS = [["studio", "Studio"], ["clips", "Clips"], ["sources", "Sources"], ["schedule", "Schedule"], ["accounts", "Accounts"], ["settings", "Settings"]];
 try { Object.assign(S.opts, JSON.parse(localStorage.getItem("uc-opts") || "{}")); } catch {}
 
@@ -358,7 +397,9 @@ function vStudio() {
         <button class="btn" type="button" data-act="pick">${IC.upload}Upload video</button>
         <select id="o_style" aria-label="Caption style">${opt(styles, S.opts.style)}</select>
         <select id="o_layout" aria-label="Layout">${opt(layouts, S.opts.layout)}</select>
-        <select id="o_max" aria-label="How many clips">${opt([3, 6, 10, 15].map(n => [n, n + " clips"]), S.opts.max_clips)}</select>
+        <select id="o_max" aria-label="How many clips">${opt([...[3, 6, 10, 15, 30, 50, 100].map(n => [String(n), "Up to " + n + " clips"]),
+          ...[5, 10, 20].map(n => ["h" + n, n + " clips per hour of video"])], S.opts.per_hour ? "h" + S.opts.per_hour : String(S.opts.max_clips))}</select>
+        <select id="o_min" aria-label="Minimum viral chance">${opt([0, 50, 60, 70, 80, 90].map(n => [n, n ? "Viral chance " + n + "+" : "Any viral chance"]), S.opts.min_score)}</select>
         <select id="o_creator" aria-label="Source">${opt([["", "No source"], ...S.creators.map(c => [c.id, c.name])], S.opts.creator)}</select>
       </div>
     </section>
@@ -373,11 +414,13 @@ function vStudio() {
   ["dragenter", "dragover"].forEach(e => hero.addEventListener(e, ev => { ev.preventDefault(); hero.classList.add("drag"); }));
   ["dragleave", "drop"].forEach(e => hero.addEventListener(e, ev => { ev.preventDefault(); hero.classList.remove("drag"); }));
   hero.addEventListener("drop", ev => uploadFiles([...ev.dataTransfer.files]));
-  ["o_style", "o_layout", "o_max", "o_creator"].forEach(id => $("#" + id).addEventListener("change", saveOpts));
+  ["o_style", "o_layout", "o_max", "o_min", "o_creator"].forEach(id => $("#" + id).addEventListener("change", saveOpts));
 }
+// "h10" is ten clips for every hour of the video (worked out once its length is known); a plain number is a total.
+const clipCount = v => String(v).startsWith("h") ? {per_hour: +String(v).slice(1), max_clips: 6} : {per_hour: 0, max_clips: +v};
 function saveOpts() {
   if (!$("#o_style")) return;
-  S.opts = {style: $("#o_style").value, layout: $("#o_layout").value, max_clips: +$("#o_max").value, creator: $("#o_creator").value};
+  S.opts = {style: $("#o_style").value, layout: $("#o_layout").value, ...clipCount($("#o_max").value), min_score: +$("#o_min").value, creator: $("#o_creator").value};
   try { localStorage.setItem("uc-opts", JSON.stringify(S.opts)); } catch {}
 }
 function jobRow(j) {
@@ -399,7 +442,7 @@ async function makeFromLink(url) {
   saveOpts();
   const o = S.opts;
   try {
-    await send("/api/jobs", {url, creator: o.creator || null, options: {style: o.style, layout: o.layout, max_clips: o.max_clips}});
+    await send("/api/jobs", {url, creator: o.creator || null, options: {style: o.style, layout: o.layout, max_clips: o.max_clips, per_hour: o.per_hour || 0, min_score: o.min_score}});
     $("#url").value = ""; toast("Got it. Your clips are being made."); sync(true);
   } catch (e) { toast(e.message, true); }
 }
@@ -407,7 +450,7 @@ function uploadFiles(files) {
   saveOpts();
   for (const f of files) {
     const fd = new FormData(); fd.append("file", f);
-    fd.append("options", JSON.stringify({style: S.opts.style, layout: S.opts.layout, max_clips: S.opts.max_clips}));
+    fd.append("options", JSON.stringify({style: S.opts.style, layout: S.opts.layout, max_clips: S.opts.max_clips, per_hour: S.opts.per_hour || 0, min_score: S.opts.min_score}));
     fd.append("creator", S.opts.creator || "");
     toast(`Uploading ${f.name}…`);
     api("/api/upload", {method: "POST", body: fd}).then(() => { toast(`${f.name} uploaded. Making clips now.`); sync(true); }).catch(e => toast(e.message, true));
@@ -420,7 +463,10 @@ function vClips() {
   for (const j of S.jobs) for (const c of j.clips) list.push({j, c});
   if (S.filter) list = list.filter(x => x.j.id === S.filter);
   const vids = S.jobs.filter(j => j.clips.length);
-  $("#view").innerHTML = `<div class="head"><div><h1>Clips</h1><p>Every short UseCut has made. Open one to watch it, change its caption style, download it or post it.</p></div></div>
+  const ready = list.filter(x => x.c.status === "done").slice(0, 300);      // the server takes up to 300 at once
+  const zip = "/api/clips.zip?ids=" + encodeURIComponent(ready.map(x => x.j.id + "." + x.c.id).join(","));
+  $("#view").innerHTML = `<div class="head"><div><h1>Clips</h1><p>Every short UseCut has made. Open one to watch it, change its caption style, download it or post it.</p></div>
+      ${ready.length ? `<a class="btn pri" href="${esc(zip)}" download>${IC.down}Download all (${ready.length})</a>` : ""}</div>
     ${vids.length ? `<div class="filters"><select id="cfilter">${opt([["", "All videos"], ...vids.map(j => [j.id, (j.title || "Video").slice(0, 60)])], S.filter)}</select></div>` : ""}
     ${list.length ? `<div class="clips">${list.map(({j, c}) => clipCard(j, c)).join("")}</div>`
       : `<div class="card empty">${IC.clips}<b>No clips yet</b>Make some in the Studio, or switch on auto-clipping for a source.</div>`}`;
@@ -430,7 +476,7 @@ function clipCard(j, c) {
   const ready = c.status === "done";
   const posted = Object.values(c.posts || {}).some(p => p.status === "posted");
   return `<button class="clip" ${ready ? `data-act="openclip" data-j="${esc(j.id)}" data-c="${esc(c.id)}"` : "disabled"}>
-    ${ready ? `<div class="cv" style="background-image:url('/media/${esc(j.id)}/${esc(c.cover || c.id + ".jpg")}?v=${c.version || 0}')">${c.score ? `<span class="sc">${c.score}</span>` : ""}
+    ${ready ? `<div class="cv" style="background-image:url('/media/${esc(j.id)}/${esc(c.cover || c.id + ".jpg")}?v=${c.version || 0}')">${c.score ? `<span class="sc" title="Viral chance">${c.score}%</span>` : ""}
       ${posted ? `<span class="st pill ok">Posted</span>` : ""}<span class="play"><span>${IC.play}</span></span></div>`
       : `<div class="wait">${c.status === "error" ? "Couldn't make this one" : "Making…"}</div>`}
     <div class="ct"><b>${esc(c.title || c.hook || "Clip")}</b><span>${dur(c.end - c.start)} · ${esc((j.title || "").slice(0, 40))}</span></div></button>`;
@@ -443,9 +489,14 @@ function openClip(jid, cid) {
   showModal(`<div class="sheet"><button class="btn sm ghost x" data-act="close" aria-label="Close">${IC.x}</button><div class="cm">
     <div class="vid"><video src="/media/${esc(j.id)}/${esc(c.file)}?v=${c.version || 0}" controls autoplay playsinline></video></div>
     <div class="info">
-      <div><span class="pill">Score ${c.score || "—"}</span><h2 style="font-size:22px;margin-top:10px" id="t_head">${esc(c.title || c.hook || "Clip")}</h2></div>
-      <div class="sec"><h3>Caption style</h3><div class="stylepick" id="spick">${styles.map(([k, l]) => `<button type="button" data-s="${esc(k)}" class="${k === c.style ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
-        <button class="btn sm" style="margin-top:10px" data-act="rerender" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.refresh}Re-make with this style</button></div>
+      <div><span class="pill" title="${esc(c.reason || "")}">Viral chance ${c.score ? c.score + "%" : "—"}</span><h2 style="font-size:22px;margin-top:10px" id="t_head">${esc(c.title || c.hook || "Clip")}</h2></div>
+      <div class="sec"><h3>On the video</h3>
+        <label class="f">Top text<input type="text" id="t_hook" maxlength="60" value="${esc(c.hook || "")}" placeholder="The big text at the top of the clip">
+          <span class="hint">Shown big at the top of the clip. Leave it empty for none. Up to 60 characters.</span></label>
+        <div style="font-size:13px;font-weight:600;margin:12px 0 6px">Caption style</div>
+        <div class="stylepick" id="spick">${styles.map(([k, l]) => `<button type="button" data-s="${esc(k)}" class="${k === c.style ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
+        <button class="btn sm pri" style="margin-top:12px" data-act="rerender" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.refresh}Save and re-make the video</button>
+        <p style="font-size:12.5px;color:var(--dim);margin:8px 0 0">The video is made again with this top text and caption style. It takes a minute or two.</p></div>
       <div class="sec"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Description &amp; post text</h3><span class="pill ${c.text_by === "you" ? "ok" : ""}" id="t_by">${c.text_by === "you" ? "Edited by you" : c.text_by === "ai" ? "Written by AI" : "Not written yet"}</span></div>
         <div class="txt">
           <label class="f">Title<input type="text" id="t_title" maxlength="100" value="${esc(c.title || "")}"></label>
@@ -461,8 +512,9 @@ function openClip(jid, cid) {
         <p style="font-size:12.5px;color:var(--dim);margin:8px 0 0">The AI writes from what is said in the clip. Change anything, then press Save text: what is saved here is what gets posted.</p></div>
       <div class="sec"><h3>Post it</h3>
         ${S.accounts.length ? `<div class="checks" id="pacc">${S.accounts.map(a => `<label><input type="checkbox" value="${esc(a.id)}">${esc(BRAND[a.platform]?.[2] || a.platform)}: ${esc(a.name)}</label>`).join("")}</div>
+          <label class="f" style="max-width:260px;margin-top:12px">Post at<input type="datetime-local" id="pat" value="${localInput(nextHour())}"></label>
           <div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="postnow" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.send}Post now</button>
-          <button class="btn sm" data-act="postlater" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.clock}Add to schedule</button></div>`
+          <button class="btn sm" data-act="postlater" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.clock}Schedule for this time</button></div>`
           : `<p style="color:var(--dim);margin:0;font-size:14px">Connect YouTube, Instagram, TikTok or X to post from here.</p><button class="btn sm" style="margin-top:8px" data-go="accounts">Connect accounts</button>`}
         ${posts.length ? `<div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">${posts.map(p => `<div class="row" style="font-size:13px">${plat(p.platform)} ${esc(p.account_name)} <span class="pill ${p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : ""}">${esc(p.status)}</span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}</div>` : ""}</div>
       <div class="row" style="margin-top:auto"><a class="btn" href="/media/${esc(j.id)}/${esc(c.file)}?download=1">${IC.down}Download</a>
@@ -583,6 +635,57 @@ async function saveSource(id) {
 }
 
 /* ---------------------------------------------------------------- Schedule */
+/* Times for <input type="datetime-local">: in the computer's own time zone. */
+const localInput = t => { const d = new Date(t * 1000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const fromLocalInput = v => { const t = new Date(v).getTime(); return Number.isFinite(t) ? t / 1000 : null; };
+const nextHour = () => { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d.getTime() / 1000; };
+const GAPS = [[30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [180, "3 hours"], [240, "4 hours"], [360, "6 hours"], [720, "12 hours"], [1440, "1 day"]];
+
+// The "schedule many" form keeps its own values, so the page refreshing its data never wipes what was picked.
+function batchState() {
+  if (!S.batch) S.batch = {video: "", min: 70, accounts: S.accounts.map(a => a.id), start: localInput(nextHour()), gap: 60};
+  return S.batch;
+}
+function batchClips() {
+  const b = batchState(), out = [];
+  for (const j of S.jobs) {
+    if (b.video && j.id !== b.video) continue;
+    for (const c of j.clips) if (c.status === "done" && (c.score || 0) >= b.min) out.push({j, c});
+  }
+  return out.sort((x, y) => (y.c.score || 0) - (x.c.score || 0));
+}
+function batchPreview() {
+  const b = batchState(), n = batchClips().length, start = fromLocalInput(b.start);
+  if (!n) return ["No clips match. Lower the viral chance or pick another video.", 0];
+  if (!start) return ["Pick the day and time of the first post.", n];
+  const first = Math.max(start, Date.now() / 1000), last = first + (n - 1) * b.gap * 60;
+  return [`${n} clip${n === 1 ? "" : "s"}, best first: ${when(first)}${n > 1 ? " until " + when(last) : ""}. Clips already scheduled to an account are skipped there.`, n];
+}
+function batchCard() {
+  const b = batchState(), vids = S.jobs.filter(j => j.clips.some(c => c.status === "done")), [text, n] = batchPreview();
+  return `<div class="card" id="batch"><h2>Schedule many clips</h2>
+    <p class="sub">Pick which clips, when the first one goes out and how far apart the rest go. They are posted one by one, highest viral chance first.</p>
+    <div class="fields" style="margin-top:14px">
+      <label class="f">Clips from<select id="b_video">${opt([["", "All videos"], ...vids.map(j => [j.id, (j.title || "Video").slice(0, 60)])], b.video)}</select></label>
+      <label class="f">With a viral chance of at least<select id="b_min">${opt([0, 50, 60, 70, 80, 90].map(v => [v, v ? v + "%" : "Any"]), b.min)}</select></label>
+      <label class="f">First post at<input type="datetime-local" id="b_start" value="${esc(b.start)}"></label>
+      <label class="f">Then one every<select id="b_gap">${opt(GAPS, b.gap)}</select></label></div>
+    <div style="margin-top:14px"><b style="font-size:14px">Post to</b><div class="checks" id="b_accs" style="margin-top:6px">${S.accounts.map(a => `<label><input type="checkbox" value="${esc(a.id)}" ${b.accounts.includes(a.id) ? "checked" : ""}>${esc(BRAND[a.platform]?.[2] || a.platform)}: ${esc(a.name)}</label>`).join("")}</div></div>
+    <p id="b_prev" style="margin:14px 0 0;color:var(--ink-2);font-size:14px">${esc(text)}</p>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="b_go" data-act="batchgo" ${n ? "" : "disabled"}>${IC.clock}Schedule ${n} clip${n === 1 ? "" : "s"}</button></div></div>`;
+}
+function wireBatch() {
+  const read = () => {
+    Object.assign(S.batch, {video: $("#b_video").value, min: +$("#b_min").value, start: $("#b_start").value, gap: +$("#b_gap").value,
+      accounts: [...document.querySelectorAll("#b_accs input:checked")].map(x => x.value)});
+    const [text, n] = batchPreview();
+    $("#b_prev").textContent = text; $("#b_go").disabled = !n; $("#b_go").innerHTML = `${IC.clock}Schedule ${n} clip${n === 1 ? "" : "s"}`;
+  };
+  ["b_video", "b_min", "b_start", "b_gap"].forEach(id => $("#" + id).addEventListener("change", read));
+  $("#b_start").addEventListener("input", read);
+  $("#b_accs")?.addEventListener("change", read);
+}
+
 function vSchedule() {
   const ov = S.ov || {posts: []};
   const queue = ov.posts.filter(p => p.status === "scheduled" || p.status === "posting"), done = ov.posts.filter(p => p.status === "posted" || p.status === "failed");
@@ -594,42 +697,102 @@ function vSchedule() {
   $("#view").innerHTML = `<div class="head"><div><h1>Schedule</h1><p>What goes out, where and when. Set the posting times for each source in Sources, or add single clips from the Clips page.</p></div>
       <label class="sw" style="padding:10px 14px"><input type="checkbox" id="pause" ${ov.paused ? "checked" : ""}><span class="knob"></span><span><b>Pause all posting</b></span></label></div>
     ${auto.length ? `<div class="grid g3" style="margin-bottom:16px">${auto.map(c => `<div class="card"><b>${esc(c.name)}</b><div style="color:var(--dim);font-size:13px;margin-top:4px">${c.post_times ? "Posts at " + esc(c.post_times) : `Posts as clips are ready, ${c.post_gap_min} min apart`} · up to ${c.daily_cap} a day</div></div>`).join("")}</div>` : ""}
-    <div class="card"><h2>Up next</h2>${queue.length ? table(queue) : `<div class="empty">${IC.schedule}<b>Nothing scheduled</b>Open a clip and press Add to schedule, or switch on auto-post for a source.</div>`}</div>
+    ${S.accounts.length ? batchCard() : `<div class="card"><h2>Schedule many clips</h2><p class="sub">Connect an account first. <a href="/app/accounts" data-go="accounts">Connect YouTube, Instagram, TikTok or X</a>.</p></div>`}
+    <div class="card"><h2>Up next</h2>${queue.length ? table(queue) : `<div class="empty">${IC.schedule}<b>Nothing scheduled</b>Schedule clips above, open a clip and pick a time, or switch on auto-post.</div>`}</div>
     ${done.length ? `<div class="card"><h2>Recently posted</h2>${table(done)}</div>` : ""}`;
+  if ($("#batch")) wireBatch();
   $("#pause").onchange = async e => { try { await send("/api/settings", {paused: e.target.checked}, "PUT"); toast(e.target.checked ? "Posting is paused." : "Posting is back on."); sync(true); } catch (er) { toast(er.message, true); } };
 }
 
 /* ---------------------------------------------------------------- Accounts */
+/* The one-time setup for each platform, one small step per screen. {redirect} and {site} are filled in. */
 const GUIDE = {
-  youtube: ["https://console.cloud.google.com/apis/credentials", "Google Cloud", ["Create a project and turn on YouTube Data API v3.", "Create an OAuth client ID of type Web application.", "Add the address below as an Authorised redirect URI.", "Paste the Client ID and Client secret here."]],
-  instagram: ["https://developers.facebook.com/apps", "Meta for Developers", ["Create a Business app and add Instagram (API setup with Instagram login).", "Add the address below as a redirect URL.", "Paste the Instagram app ID and app secret here."]],
-  tiktok: ["https://developers.tiktok.com/apps", "TikTok for Developers", ["Create an app with Login Kit and the Content Posting API (Direct Post on).", "Add the address below as a redirect URI.", "Paste the Client key and Client secret here."]],
-  x: ["https://developer.x.com/en/portal/dashboard", "the X developer portal", ["Create a Project and an App, and set up OAuth 2.0 as a Web App with read and write access.", "Add the address below as the Callback URI.", "Paste the OAuth 2.0 Client ID and Client secret here."]],
+  youtube: {where: "Google", steps: [
+    {t: "Create a Google Cloud project", x: "Sign in with the Google account that owns your channel. Name the project <b>UseCut</b> and press <b>Create</b>.", link: ["https://console.cloud.google.com/projectcreate", "Open Google Cloud"]},
+    {t: "Turn on the YouTube API", x: "Make sure your UseCut project is picked at the top, then press <b>Enable</b>.", link: ["https://console.cloud.google.com/apis/library/youtube.googleapis.com", "Open YouTube Data API"]},
+    {t: "Set up the sign-in screen", x: "Press <b>Get started</b>. App name: <b>UseCut</b>, support email: yours. Audience: <b>External</b>. Then under <b>Audience</b>, add your own Gmail as a <b>test user</b>.", link: ["https://console.cloud.google.com/auth/overview", "Open sign-in screen"]},
+    {t: "Make the login keys", x: "Application type: <b>Web application</b>. Under <b>Authorised redirect URIs</b> press <b>Add URI</b>, paste this address, then press <b>Create</b>.", link: ["https://console.cloud.google.com/auth/clients/create", "Open Create client"], copy: [["Redirect URI", "{redirect}"]]},
+  ]},
+  instagram: {where: "Meta", steps: [
+    {t: "Make your Instagram a professional account", x: "Free, and takes a minute. In the Instagram app: <b>Settings → Account type and tools → Switch to professional account</b>, and choose Creator or Business."},
+    {t: "Create a Meta app", x: "Sign in with Facebook. Press <b>Create app</b>, name it <b>UseCut</b>, and pick the use case <b>Manage messaging &amp; content on Instagram</b>.", link: ["https://developers.facebook.com/apps/creation/", "Open Meta for Developers"]},
+    {t: "Add the redirect address", x: "In your app open <b>Instagram → API setup with Instagram login</b>. Under <b>Set up Instagram business login</b>, add this as the redirect URL and save.", copy: [["Redirect URL", "{redirect}"]]},
+    {t: "Let your account in", x: "Still in the app: <b>App roles → Roles → Add people → Instagram tester</b>, and type your Instagram username. Then accept it in Instagram: <b>Settings → Website permissions → Tester invites</b>."},
+  ]},
+  tiktok: {where: "TikTok", steps: [
+    {t: "Create a TikTok developer app", x: "Sign in with your TikTok account, press <b>Connect an app</b> and name it <b>UseCut</b>.", link: ["https://developers.tiktok.com/apps", "Open TikTok for Developers"]},
+    {t: "Add Login and Posting", x: "Press <b>Add products</b> and add <b>Login Kit</b> and <b>Content Posting API</b> (switch <b>Direct Post</b> on). Tick these scopes:", copy: [["Scopes", "user.info.basic, video.publish"]]},
+    {t: "Add the redirect address", x: "Under <b>Login Kit</b>, add this as the redirect URI, then save.", copy: [["Redirect URI", "{redirect}"], ["Website", "{site}"]]},
+  ], note: "Until TikTok reviews your app, clips are posted as private. UseCut does this by itself."},
+  x: {where: "X", steps: [
+    {t: "Get a free X developer account", x: "Sign in with your X account and choose the <b>Free</b> plan. A project and an app are made for you.", link: ["https://developer.x.com/en/portal/dashboard", "Open X developer portal"]},
+    {t: "Allow posting", x: "Open your app, then <b>User authentication settings → Set up</b>. Permissions: <b>Read and write</b>. Type of app: <b>Web App</b>. Paste these and save:", copy: [["Callback URI", "{redirect}"], ["Website URL", "{site}"]]},
+    {t: "Find the keys", x: "Open <b>Keys and tokens</b>. Under <b>OAuth 2.0 Client ID and Client Secret</b>, copy both (the secret is shown only once)."},
+  ]},
 };
 const ACC_TEXT = {youtube: "Post Shorts. Your channel's new uploads can be clipped automatically.", instagram: "Post Reels. Your new reels can be clipped automatically.", tiktok: "Post clips to TikTok.", x: "Post clips to X with a short, punchy line."};
+const POST_TIMES = [["07:00", "7 am"], ["09:00", "9 am"], ["12:00", "12 pm"], ["15:00", "3 pm"], ["17:00", "5 pm"], ["19:00", "7 pm"], ["21:00", "9 pm"], ["23:00", "11 pm"]];
+
+function wizard() {
+  const w = S.wiz, p = w.p, g = GUIDE[p], st = (S.apps || {})[p] || {}, name = BRAND[p][2];
+  const site = (st.redirect || "").split("/oauth/")[0];
+  const fill = v => v.replace("{redirect}", st.redirect || "").replace("{site}", site);
+  const total = g.steps.length + 1, last = w.step >= g.steps.length, s = g.steps[w.step];
+  const body = last
+    ? `<h3>Paste the two keys</h3><p>${esc(name === "YouTube" ? "Google" : name)} shows them on the last page you opened. UseCut keeps them on this computer only.</p>
+       <div class="fields"><label class="f">${esc(st.id_label || "Client ID")}<input type="text" id="app_id" placeholder="${st.ready ? "Saved. Paste a new one to replace it" : ""}" autocomplete="off" spellcheck="false"></label>
+         <label class="f">${esc(st.secret_label || "Client secret")}<input type="password" id="app_secret" placeholder="${st.ready ? "Saved" : ""}" autocomplete="off"></label></div>
+       ${g.note ? `<p class="wiz-note">${esc(g.note)}</p>` : ""}`
+    : `<h3>${s.t}</h3><p>${s.x}</p>
+       ${s.link ? `<a class="btn" href="${esc(s.link[0])}" target="_blank" rel="noopener">${esc(s.link[1])} ↗</a>` : ""}
+       ${(s.copy || []).map(([l, v]) => `<div class="wiz-copy"><span>${esc(l)}</span><code>${esc(fill(v))}</code><button class="btn sm" data-act="copy" data-v="${esc(fill(v))}">Copy</button></div>`).join("")}`;
+  showModal(`<div class="sheet narrow"><button class="btn sm ghost x" data-act="close" aria-label="Close">${IC.x}</button>
+    <div class="sheet-h"><h2 style="font-size:22px">Connect ${esc(name)}</h2>
+      <p style="color:var(--dim);margin:4px 0 0">A one-time setup, about 5 minutes. After this you (and anyone using this UseCut) just press Connect and sign in with your email, phone or username.</p></div>
+    <div class="sheet-b wiz"><div class="wiz-bar">${Array.from({length: total}, (_, i) => `<i class="${i <= w.step ? "on" : ""}"></i>`).join("")}</div>
+      <small class="wiz-n">Step ${w.step + 1} of ${total}</small>
+      ${!st.https && p !== "youtube" ? `<p class="wiz-note">${esc(name)} only accepts https addresses, and this UseCut runs at ${esc(site || "a plain http address")}. Put it behind https (for example a Cloudflare Tunnel) and set USECUT_PUBLIC_URL before you start.</p>` : ""}
+      ${body}
+      <div class="row" style="margin-top:8px">${w.step ? `<button class="btn ghost" data-act="wizback">Back</button>` : ""}
+        ${last ? `<button class="btn pri" data-act="wizsave" data-p="${p}">Save and sign in to ${esc(name)}</button>` : `<button class="btn pri" data-act="wiznext">Done, next step</button>`}</div>
+    </div></div>`);
+}
+
+function autoCard(fresh) {
+  const s = S.prefs || {}, on = new Set(s.autopost_accounts || []), times = new Set(String(s.autopost_times || "").split(/[,\s]+/));
+  if (fresh) S.accounts.filter(a => a.platform === fresh).forEach(a => on.add(a.id));   // just connected: ticked for you
+  return `<div class="card" id="autocard" style="margin-bottom:16px${fresh ? ";border-color:var(--violet)" : ""}"><h2>Post my clips automatically</h2>
+    <p class="sub">Every clip that scores high enough goes out by itself at the times you pick, one clip per account per time.</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+      <label class="sw"><input type="checkbox" id="ap_on" ${s.autopost || fresh ? "checked" : ""}><span class="knob"></span><span><b>Auto-post is ${s.autopost ? "on" : "off"}</b><span class="t">Sources with their own posting schedule keep using it.</span></span></label>
+      <div><b style="font-size:14px">Post to</b><div class="checks" id="ap_accs" style="margin-top:6px">${S.accounts.map(a => `<label><input type="checkbox" value="${esc(a.id)}" ${on.has(a.id) ? "checked" : ""}>${esc(BRAND[a.platform]?.[2] || a.platform)}: ${esc(a.name)}</label>`).join("")}</div></div>
+      <div><b style="font-size:14px">Times of day</b><div class="checks" id="ap_times" style="margin-top:6px">${POST_TIMES.map(([v, l]) => `<label><input type="checkbox" value="${v}" ${times.has(v) ? "checked" : ""}>${l}</label>`).join("")}</div></div>
+      <label class="f" style="max-width:260px">Only clips with a viral chance of at least<select id="ap_min">${opt([0, 50, 60, 70, 80, 90].map(n => [n, n ? n + "%" : "Any"]), s.autopost_min ?? 70)}</select></label>
+      <div class="row"><button class="btn pri" data-act="autosave">Save</button></div></div></div>`;
+}
+
 async function vAccounts() {
   const q = new URLSearchParams(location.search);
-  if (q.get("connected")) { toast(`${q.get("name") || "Account"} is connected.`); history.replaceState(null, "", "/app/accounts"); }
+  let fresh = "";
+  if (q.get("connected")) { fresh = q.get("connected"); toast(`${q.get("name") || "Account"} is connected. Choose when to post below.`); history.replaceState(null, "", "/app/accounts"); }
   if (q.get("connect_error")) { toast(q.get("connect_error"), true); history.replaceState(null, "", "/app/accounts"); }
   const ok = S.status.connect || {}, admin = S.status.user?.is_admin;
   if (admin && !S.apps) S.apps = await api("/api/apps").catch(() => ({}));
-  const setup = S.apps || {};
+  if (!S.prefs) S.prefs = await api("/api/settings").catch(() => ({}));
   if (S.view !== "accounts") return;
-  $("#view").innerHTML = `<div class="head"><div><h1>Accounts</h1><p>Connect where UseCut posts your clips and where it finds your new uploads. You sign in on each platform's own page; UseCut never sees your password.</p></div></div>
+  $("#view").innerHTML = `<div class="head"><div><h1>Accounts</h1><p>Press Connect and sign in on the platform's own page with your email, phone or username. UseCut never sees your password.</p></div></div>
+    ${S.accounts.length ? autoCard(fresh) : ""}
     <div class="grid g2">${["youtube", "instagram", "tiktok", "x"].map(p => {
-      const mine = S.accounts.filter(a => a.platform === p), st = setup[p], g = GUIDE[p], open = S.setupOpen === p;
+      const mine = S.accounts.filter(a => a.platform === p);
+      const btn = ok[p] ? `<a class="btn sm pri" href="/oauth/${p}/start">${IC.plus}${mine.length ? "Add another" : "Connect"}</a>`
+        : admin ? `<button class="btn sm pri" data-act="wiz" data-p="${p}">${IC.plus}Connect</button>`
+        : `<span class="pill">Ask whoever runs this UseCut to set it up</span>`;
       return `<div class="card acc"><div class="acc-h"><span class="acc-logo" style="background:${BRAND[p][0]}"><svg viewBox="0 0 24 24">${BRAND[p][1]}</svg></span>
-        <div style="flex:1"><h2>${BRAND[p][2]}</h2><div class="sub">${ACC_TEXT[p]}</div></div>
-        ${ok[p] ? `<a class="btn sm pri" href="/oauth/${p}/start">${IC.plus}${mine.length ? "Add another" : "Connect"}</a>` : admin ? `<button class="btn sm dark" data-act="setup" data-p="${open ? "" : p}">${open ? "Close" : "Set up"}</button>` : `<span class="pill">Not set up</span>`}</div>
+        <div style="flex:1"><h2>${BRAND[p][2]}</h2><div class="sub">${ACC_TEXT[p]}</div></div>${btn}</div>
         ${mine.length ? `<div class="acc-list">${mine.map(a => `<div><span class="pill ok">Connected</span><b>${esc(a.name)}</b><button class="btn sm ghost" data-act="disconnect" data-id="${esc(a.id)}">Disconnect</button></div>`).join("")}</div>` : ""}
-        ${open && st ? `<div class="setup"><span>To connect ${BRAND[p][2]}, register UseCut once with <a href="${g[0]}" target="_blank" rel="noopener">${g[1]}</a>. It takes about five minutes.</span>
-          <ol>${g[2].map(x => `<li>${x}</li>`).join("")}</ol><code class="copy">${esc(st.redirect)}</code>
-          ${!st.https && p !== "youtube" ? `<span style="color:var(--warn);font-size:13px">${BRAND[p][2]} only accepts https addresses. Put UseCut behind https (or a tunnel) and set USECUT_PUBLIC_URL first.</span>` : ""}
-          <div class="fields"><label class="f">${esc(st.id_label)}<input type="text" id="app_id" placeholder="${st.ready ? "Saved. Paste a new one to replace it" : ""}" autocomplete="off"></label>
-            <label class="f">${esc(st.secret_label)}<input type="password" id="app_secret" placeholder="${st.ready ? "Saved" : ""}" autocomplete="off"></label></div>
-          <div class="row"><button class="btn pri sm" data-act="appsave" data-p="${p}">Save</button></div></div>` : ""}
-        ${ok[p] && admin && !open ? `<button class="btn sm ghost" style="align-self:flex-start" data-act="setup" data-p="${p}">Change app keys</button>` : ""}</div>`;
+        ${ok[p] && admin ? `<button class="btn sm ghost" style="align-self:flex-start" data-act="wiz" data-p="${p}">Redo setup</button>` : ""}</div>`;
     }).join("")}</div>`;
+  if (fresh) $("#autocard")?.scrollIntoView({behavior: "smooth", block: "center"});
 }
 
 /* ---------------------------------------------------------------- Settings */
@@ -720,12 +883,30 @@ document.addEventListener("click", async e => {
     if (a === "delclip") { if (!confirm("Delete this clip?")) return; await api(`/api/jobs/${d.j}/clips/${d.c}`, {method: "DELETE"}); closeModal(); toast("Clip deleted."); return sync(true); }
     if (a === "aiwrite") return aiWrite(d.j, d.c, b);
     if (a === "savetext") { b.disabled = true; try { await saveText(d.j, d.c); } finally { b.disabled = false; } return; }
-    if (a === "rerender") { const s = $("#spick button.on")?.dataset.s; await send(`/api/jobs/${d.j}/clips/${d.c}/render`, {style: s}); closeModal(); toast("Re-making the clip with the new style."); return sync(true); }
+    if (a === "rerender") {
+      const s = $("#spick button.on")?.dataset.s, hook = $("#t_hook").value.replace(/\s+/g, " ").trim();
+      b.disabled = true;
+      try { await send(`/api/jobs/${d.j}/clips/${d.c}/render`, {style: s, hook}); } finally { b.disabled = false; }
+      closeModal(); toast("Saved. The clip is being made again with your top text and style."); return sync(true);
+    }
+    if (a === "batchgo") {
+      const bs = batchState(), start = fromLocalInput(bs.start);
+      if (!bs.accounts.length) return toast("Pick at least one account to post to.", true);
+      if (!start) return toast("Pick the day and time of the first post.", true);
+      b.disabled = true;
+      try {
+        const r = await send("/api/posts/many", {clips: batchClips().map(x => x.j.id + "." + x.c.id), accounts: bs.accounts, start, gap_min: bs.gap});
+        toast(`Scheduled ${r.clips} clip${r.clips === 1 ? "" : "s"}: ${when(r.first)}${r.clips > 1 ? " until " + when(r.last) : ""}.${r.skipped ? ` ${r.skipped} already scheduled were skipped.` : ""}`);
+      } finally { b.disabled = false; }
+      return sync(true);
+    }
     if (a === "postnow" || a === "postlater") {
       const ids = [...document.querySelectorAll("#pacc input:checked")].map(x => x.value);
       if (!ids.length) return toast("Pick at least one account.", true);
-      const r = await send("/api/posts", {job: d.j, clip: d.c, accounts: ids, now: a === "postnow"});
-      closeModal(); toast(a === "postnow" ? `Posting to ${r.queued} account${r.queued === 1 ? "" : "s"} now.` : `Added to the schedule for ${r.queued} account${r.queued === 1 ? "" : "s"}.`); return sync(true);
+      const at = a === "postlater" ? fromLocalInput($("#pat").value) : null;
+      if (a === "postlater" && !at) return toast("Pick the day and time to post.", true);
+      const r = await send("/api/posts", {job: d.j, clip: d.c, accounts: ids, now: a === "postnow", at});
+      closeModal(); toast(a === "postnow" ? `Posting to ${r.queued} account${r.queued === 1 ? "" : "s"} now.` : `Scheduled for ${when(Math.max(at, Date.now() / 1000))} on ${r.queued} account${r.queued === 1 ? "" : "s"}.`); return sync(true);
     }
     if (a === "stoplive") { await send(`/api/live/${d.j}/stop`); toast("Recording stopped."); return sync(true); }
     if (a === "clipnow") { await send(`/api/live/${d.j}/clip`, {seconds: 30}); return toast("Clipping the last 30 seconds."); }
@@ -736,8 +917,24 @@ document.addEventListener("click", async e => {
     if (a === "recnow") { await send(`/api/creators/${d.id}/live`, {}); toast("Recording started."); return sync(true); }
     if (a === "checkup") { await send(`/api/creators/${d.id}/check-uploads`); return toast("Looking for new uploads now."); }
     if (a === "pcancel" || a === "pretry") { await send(`/api/posts/${d.id}/${a === "pcancel" ? "cancel" : "retry"}`); toast(a === "pcancel" ? "Cancelled." : "Trying again."); return sync(true); }
-    if (a === "setup") { S.setupOpen = d.p; return vAccounts(); }
-    if (a === "appsave") { S.apps = await send("/api/apps", {platform: d.p, client_id: $("#app_id").value, client_secret: $("#app_secret").value}, "PUT"); S.setupOpen = ""; S.status = await api("/api/status"); toast("Saved. You can connect now."); return vAccounts(); }
+    if (a === "wiz") { if (!S.apps) S.apps = await api("/api/apps").catch(() => ({})); S.wiz = {p: d.p, step: 0}; return wizard(); }
+    if (a === "wiznext") { S.wiz.step++; return wizard(); }
+    if (a === "wizback") { S.wiz.step = Math.max(0, S.wiz.step - 1); return wizard(); }
+    if (a === "wizsave") {
+      const st = (S.apps || {})[d.p] || {};
+      if (!st.ready && (!$("#app_id").value.trim() || !$("#app_secret").value.trim())) return toast("Paste both keys first.", true);
+      S.apps = await send("/api/apps", {platform: d.p, client_id: $("#app_id").value, client_secret: $("#app_secret").value}, "PUT");
+      toast("Saved. Taking you to the sign-in page…"); location.href = `/oauth/${d.p}/start`; return;
+    }
+    if (a === "copy") { try { await navigator.clipboard.writeText(d.v); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); } catch { toast("Select the text and copy it by hand.", true); } return; }
+    if (a === "autosave") {
+      const body = {autopost: $("#ap_on").checked, autopost_accounts: [...document.querySelectorAll("#ap_accs input:checked")].map(x => x.value),
+        autopost_times: [...document.querySelectorAll("#ap_times input:checked")].map(x => x.value).join(", "), autopost_min: +$("#ap_min").value};
+      if (body.autopost && !body.autopost_accounts.length) return toast("Pick at least one account to post to.", true);
+      if (!body.autopost_times) return toast("Pick at least one time of day.", true);
+      S.prefs = await send("/api/settings", body, "PUT");
+      toast(body.autopost ? `Auto-post is on: ${body.autopost_times}.` : "Auto-post is off."); return vAccounts();
+    }
     if (a === "disconnect") { if (!confirm("Disconnect this account?")) return; await api("/api/accounts/" + d.id, {method: "DELETE"}); toast("Disconnected."); return sync(true); }
     if (a === "aimodels") {
       const r = await send("/api/ai/models", {provider: $("#ai_p").value, base_url: $("#ai_b").value, key: $("#ai_k").value});
@@ -763,6 +960,25 @@ document.addEventListener("click", async e => {
 document.addEventListener("submit", e => { if (e.target.id === "goform") { e.preventDefault(); makeFromLink($("#url").value); } });
 $("#filepick").addEventListener("change", e => { uploadFiles([...e.target.files]); e.target.value = ""; });
 $("#bell").addEventListener("click", openBell);
+
+/* ---------------------------------------------------------------- light and dark */
+// Auto follows the computer's setting; Light and Dark stay as picked, on this browser only.
+const THEMES = {
+  auto: ["Theme: automatic (follows your computer). Click for light", P('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')],
+  light: ["Theme: light. Click for dark", P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')],
+  dark: ["Theme: dark. Click for automatic", P('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')],
+};
+function showTheme() {
+  const t = document.documentElement.dataset.theme || "auto", [label, icon] = THEMES[t] || THEMES.auto;
+  $("#themebtn").innerHTML = icon; $("#themebtn").title = label; $("#themebtn").setAttribute("aria-label", label);
+}
+$("#themebtn").addEventListener("click", () => {
+  const next = {auto: "light", light: "dark", dark: "auto"}[document.documentElement.dataset.theme || "auto"];
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  try { if (next === "auto") localStorage.removeItem("uc-theme"); else localStorage.setItem("uc-theme", next); } catch {}
+  showTheme(); toast(next === "auto" ? "Theme follows your computer." : next === "dark" ? "Dark mode on." : "Light mode on.");
+});
+showTheme();
 
 /* ---------------------------------------------------------------- staying up to date */
 let syncing = false;

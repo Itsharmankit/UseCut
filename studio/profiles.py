@@ -32,7 +32,20 @@ _again: set = set()
 _lock = threading.Lock()
 
 
+SITES = {"YouTube": ("youtube.com", "youtu.be"), "Twitch": ("twitch.tv",), "Kick": ("kick.com",)}
+
+
+def _site_of(host: str) -> str:
+    """The platform a host belongs to: the domain itself or one under it ("www.youtube.com"), never a look-alike
+    such as "youtube.example.com", which could point the server at an address of someone's choosing."""
+    host = (host or "").lower().rstrip(".")
+    return next((name for name, domains in SITES.items() if any(host == d or host.endswith("." + d) for d in domains)), "")
+
+
 def _get(url: str, accept: str = "text/html", limit: int = 3_000_000):
+    u = urlparse(url)
+    if u.scheme not in ("https", "http") or not (_site_of(u.hostname) or (u.hostname or "") in PIC_HOSTS):
+        raise ValueError("Only YouTube, Twitch and Kick channel links can be read.")
     req = urllib.request.Request(url, headers={**UA, "Accept": accept})
     with urllib.request.urlopen(req, timeout=10) as r:
         return r.headers.get("Content-Type") or "", r.read(limit)
@@ -64,8 +77,7 @@ def _short(n: int) -> str:
 
 
 def platform_of(url: str) -> str:
-    h = (urlparse(url if "://" in url else "https://" + url).hostname or "").lower()
-    return "YouTube" if "youtube" in h or h == "youtu.be" else "Twitch" if "twitch" in h else "Kick" if "kick" in h else ""
+    return _site_of(urlparse(url if "://" in url else "https://" + url).hostname)
 
 
 def fetch(channel: str) -> dict:

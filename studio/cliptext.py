@@ -80,7 +80,13 @@ def save(job, clip, body: dict) -> dict:
         for p in PLATFORMS:
             v = pt.get(p)
             if isinstance(v, dict):
-                made[p] = {"title": _txt(v.get("title"), 280), "caption": _txt(v.get("caption"), 2200), "hashtags": _tags(v.get("hashtags"))}
+                got = {"title": _txt(v.get("title"), 280), "caption": _txt(v.get("caption"), 2200), "hashtags": _tags(v.get("hashtags"))}
+                if got["title"] or got["caption"]:
+                    made[p] = got
+                else:
+                    # Left empty: that platform uses the title and description above, as the page says.
+                    # (Saving it empty used to post a blank title.)
+                    made.pop(p, None)
         clip["post_text"] = made
     clip["text_by"] = "you"
     jobs.save(job)

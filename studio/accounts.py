@@ -25,7 +25,10 @@ _states: dict = {}   # one-time values for the connect redirects: state -> (user
 SECRET_KEYS = ("discord_webhook", "telegram_token")
 SETTING_DEFAULTS = {"discord_webhook": "", "telegram_token": "", "telegram_chat": "", "paused": False,
                     "digest_hour": 8, "last_digest": "", "tour_done": False,
-                    "cap_pos": "auto", "cap_size": "medium", "live_alerts": True, "smart_captions": True}
+                    "cap_pos": "auto", "cap_size": "medium", "live_alerts": True, "smart_captions": True,
+                    # Auto-post for every video, set on the Accounts page. A source with its own auto-post uses its own.
+                    "autopost": False, "autopost_accounts": [], "autopost_times": "09:00, 13:00, 19:00",
+                    "autopost_min": 70}
 
 YT_SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
 IG = "https://graph.instagram.com"
@@ -135,7 +138,25 @@ def save_app(platform: str, cid: str, secret: str) -> dict:
     if platform not in APP_FOR:
         raise ValueError("Unknown platform.")
     name = APP_FOR[platform]
-    cid, secret = str(cid or "").strip()[:200], str(secret or "").strip()[:300]
+    cid, secret = str(cid or "").strip()[:20000], str(secret or "").strip()[:20000]
+    # Google offers its keys as a downloaded JSON file, and people paste the whole file into a box. Both keys
+    # are taken out of it, whichever box it went into.
+    for pasted in (secret, cid):
+        if pasted.startswith("{"):
+            try:
+                data = json.loads(pasted)
+            except ValueError:
+                raise ValueError("That looks like part of a JSON file. Paste the whole file, or just the two keys.")
+            inner = next((v for v in data.values() if isinstance(v, dict) and "client_id" in v), data) if isinstance(data, dict) else {}
+            if inner.get("client_id") and inner.get("client_secret"):
+                cid, secret = str(inner["client_id"]), str(inner["client_secret"])
+                break
+            raise ValueError("That JSON file has no client_id and client_secret in it.")
+    cid, secret = cid.strip()[:200], secret.strip()
+    if re.search(r"\s|[{}\"<>]", secret) or len(secret) > 300:
+        raise ValueError(f"That doesn't look like a {APPS[name][1]}: paste just the secret, with nothing around it.")
+    if name == "google" and cid and cid == secret:
+        raise ValueError("The Client ID went into both boxes. Paste the Client secret into the second one.")
     old = _apps_saved().get(name) or {}
     if not cid and not secret:
         raise ValueError(f"Paste the {APPS[name][0]} and {APPS[name][1]}.")
@@ -352,8 +373,18 @@ def save_settings(patch: dict) -> dict:
         for k, v in patch.items():
             if k not in SETTING_DEFAULTS:
                 continue
-            if k in ("paused", "tour_done", "live_alerts", "smart_captions"):
+            if k in ("paused", "tour_done", "live_alerts", "smart_captions", "autopost"):
                 v = bool(v)
+            elif k == "autopost_min":
+                v = max(0, min(100, int(v)))
+            elif k == "autopost_accounts":
+                ids = v if isinstance(v, list) else str(v or "").split(",")
+                v = [str(i).strip() for i in ids if get(str(i).strip())][:20]   # only accounts that are connected
+            elif k == "autopost_times":
+                from .posting import parse_times
+                v = ", ".join(f"{h:02d}:{m:02d}" for h, m in parse_times(v))
+                if not v:
+                    raise ValueError("Pick at least one time of day to post at.")
             elif k == "cap_pos":
                 v = v if v in ("auto", "top", "middle", "bottom") else "auto"
             elif k == "cap_size":
@@ -497,11 +528,6 @@ def _instagram_save(token: str) -> dict:
            "detail": {"BUSINESS": "Business account", "MEDIA_CREATOR": "Creator account"}.get(kind.upper(), "")}
     _put(acc)
     return acc
-
-
-def instagram_add(token: str) -> dict:
-    """An account added with a token pasted from the Meta app dashboard (older way; Connect is the normal one)."""
-    return _instagram_save(token.strip())
 
 
 def _ig_token(acc) -> str:

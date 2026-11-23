@@ -11,7 +11,7 @@ import traceback
 import uuid
 from pathlib import Path
 
-from . import brain, config, creators, ctx, facecam, games, load, media, quality, render, roman, safe, transcribe, usage
+from . import brain, config, creators, crowd, ctx, facecam, games, load, media, quality, render, roman, safe, transcribe, usage
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -108,10 +108,12 @@ _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
-            "range_start": None, "range_end": None, "captions": True}
+            "range_start": None, "range_end": None, "captions": True, "min_score": 70,
+            "per_hour": 0}         # above 0: the number of clips follows the video's length (10 an hour, a 10-hour video: 100)
 
-
-LIMITS = {"max_clips": (1, 20), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
+MAX_CLIPS = 300           # the most one video makes, however long it is
+LIMITS = {"max_clips": (1, MAX_CLIPS), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080),
+          "min_score": (0, 100), "per_hour": (0, 60)}
 
 
 def clean_options(options) -> dict:
@@ -621,6 +623,10 @@ def _run_job(job):
     lo = int((o["range_start"] or 0) * 16000)
     hi = min(len(audio), int(o["range_end"] * 16000)) if o["range_end"] else len(audio)
     span = (hi - lo) / 16000
+    if int(o.get("per_hour") or 0) > 0:
+        # Clips by length: the count is known only now that the video's length is. At least one clip.
+        o["max_clips"] = max(1, min(MAX_CLIPS, math.ceil(span / 3600 * int(o["per_hour"]))))
+        save(job)
     db = media.loudness_per_second(audio[lo:hi])
 
     vlock, vstate = threading.Lock(), {}
@@ -673,6 +679,25 @@ def _run_job(job):
     blocks = [(x, min(hi, x + step)) for x in range(lo, hi, step)] or [(lo, hi)]
     words, tokens, model = [], 0, None
     done_blocks = 0
+    # Where this video's real audience reacted (chat replay, most replayed), read while the audio is worked on.
+    crowd_pool = ThreadPoolExecutor(1, thread_name_prefix="crowd")
+    crowd_job = crowd_pool.submit(ctx.bind(crowd.signals), src["url"], job["duration"]) if src["type"] == "url" else None
+    crowd_got = {}
+
+    def crowd_now():
+        """The audience signal for the whole video, waited for once (a little), or None."""
+        if "v" not in crowd_got:
+            crowd_got["v"] = None
+            if crowd_job:
+                try:
+                    got = crowd_job.result(timeout=120)
+                    if got:
+                        crowd_got["v"] = got["crowd"]
+                        notes.append("Found the moments the audience reacted to most, from " + " and ".join(got["sources"]) + ".")
+                except Exception as e:  # noqa: BLE001 - best effort: the video is clipped the usual way
+                    notes.append(f"Couldn't read the chat replay or most replayed: {str(e)[-100:]}")
+        return crowd_got["v"]
+
     yt = None
     if src["type"] == "url" and config.YT_TRANSCRIPT and media.is_youtube(src["url"]):
         try:
@@ -717,6 +742,21 @@ def _run_job(job):
     # The ad breaks and static screens of the whole video, found once. It reads the video end to end,
     # so it is done here rather than for each clip, and only when asked for.
     statics = quality.static_ranges(job.get("source_path") or "") if config.SKIP_STATIC else []
+    spare = None    # the best moment left out for being under the minimum viral chance, times in the whole video
+
+    def add_clip(c):
+        nonlocal face
+        c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
+                 captions=o.get("captions", True), status="queued", version=0)
+        # Only the gameplay layout uses a webcam, so it is only looked for then, and only once: a
+        # stream with no webcam is not looked for again on every clip of it.
+        if o["layout"] == "gameplay" and face is False:
+            face = _facecam(job)
+        if face:
+            c["facecam"] = face
+        job["clips"].append(c)
+        futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
+
     for bi, (a, b) in enumerate(blocks):
         if bi < done_blocks:
             continue                      # transcribed and checked by the AI before the restart
@@ -742,8 +782,14 @@ def _run_job(job):
             continue
         quota = max(1, math.ceil(left / (len(blocks) - bi)))
         s0 = int((a - lo) / 16000)
+        cr = crowd_now()
+        cr = cr[int(shift): int(shift) + int((b - a) / 16000) + 1] if cr is not None else None
         found, ai = brain.find_clips(bw, db[s0: s0 + int((b - a) / 16000) + 1], (b - a) / 16000, job["title"],
-                                     job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append, game=game)
+                                     job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append, game=game,
+                                     min_score=int(o.get("min_score", 0)), crowd=cr)
+        sp = ai.get("spare")
+        if sp and (spare is None or sp["score"] > spare["score"]):
+            spare = dict(sp, start=round(sp["start"] + shift, 2), end=round(sp["end"] + shift, 2))
         tokens += ai.get("tokens", 0)
         model = ai.get("model") or model
         if ai.get("note"):
@@ -761,19 +807,17 @@ def _run_job(job):
                     keep.append(c)
             found = keep
         for c in found:
-            c.update(id=f"clip{len(job['clips']) + 1:02d}", start=round(c["start"] + shift, 2),
-                     end=round(c["end"] + shift, 2), style=o["style"], layout=o["layout"],
-                     captions=o.get("captions", True), status="queued", version=0)
-            # Only the gameplay layout uses a webcam, so it is only looked for then, and only once: a
-            # stream with no webcam is not looked for again on every clip of it.
-            if o["layout"] == "gameplay" and face is False:
-                face = _facecam(job)
-            if face:
-                c["facecam"] = face
-            job["clips"].append(c)
-            futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
+            add_clip(dict(c, start=round(c["start"] + shift, 2), end=round(c["end"] + shift, 2)))
         job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
         job["done_blocks"] = bi + 1       # a restart from here on carries on with the next part
+        save(job)
+    if not job["clips"] and spare:
+        # Nothing reached the minimum viral chance: the single best moment is still made, so the video
+        # is not left with nothing.
+        notes.append(f"No moment reached a viral chance of {o.get('min_score', 0)}, so only the best one "
+                     f"({spare['score']}) was made.")
+        add_clip(spare)
+        job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
         save(job)
     if futures:
         _set(job, stage="Finishing the clips", progress=max(job["progress"], 0.92))
@@ -786,7 +830,7 @@ def _run_job(job):
     renders.shutdown(wait=False)
     ahead.shutdown(wait=False)
     fetch.shutdown(wait=False)
-    del audio
+    crowd_pool.shutdown(wait=False)
     clips = job["clips"]
     job["ai"] = {"model": model, "tokens": tokens, "log": notes[-5:],
                  "note": "The AI was unavailable, so clips were picked by loudness only." if clips and not model else ""}

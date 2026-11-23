@@ -105,7 +105,7 @@ def check(c, force=False) -> int:
     acc = accounts.get(c.get("ig_source")) if c.get("ig_source") else None
     if acc and acc.get("platform") == "instagram":
         try:
-            for mid, murl, link, _when, caption in accounts.instagram_recent_videos(acc, NEWEST):
+            for mid, murl, _link, _when, caption in accounts.instagram_recent_videos(acc, NEWEST):
                 name = (caption.splitlines() or [""])[0][:80] or f"Instagram reel {mid}"
                 found.append((f"ig:{mid}", lambda u=murl, n=name: _start_file(c, u, n), name))
         except Exception as e:  # noqa: BLE001

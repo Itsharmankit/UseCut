@@ -26,11 +26,6 @@ def uid_or_none():
     return _uid.get()
 
 
-def set_uid(u):
-    """For a thread that works for one user for its whole life."""
-    _uid.set(u)
-
-
 @contextlib.contextmanager
 def as_user(u):
     token = _uid.set(u)

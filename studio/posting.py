@@ -99,8 +99,12 @@ def _next_slot(account_id, gap_min, cap, times=None):
     return t
 
 
-def enqueue(job, clip, account_ids, now=False) -> list:
+def enqueue(job, clip, account_ids, now=False, times=None, at=None) -> list:
+    """times: posting times to use instead of the source's own (the auto-post set on the Accounts page).
+    at: the exact moment to post (seconds since 1970), chosen by the person."""
     c = creators.get(job["creator"]) or creators.DEFAULTS
+    if times is not None:
+        c = dict(c, post_times=times)
     made = []
     with _lock:
         for aid in account_ids:
@@ -110,7 +114,8 @@ def enqueue(job, clip, account_ids, now=False) -> list:
             if any(p["job"] == job["id"] and p["clip"] == clip["id"] and p["account"] == aid
                    and p["status"] in OPEN + ("posted",) for p in _mine()):
                 continue  # never post the same clip to the same account twice
-            due = time.time() if now else _next_slot(aid, c["post_gap_min"], c["daily_cap"], parse_times(c.get("post_times")))
+            due = (time.time() if now else max(time.time(), float(at)) if at is not None
+                   else _next_slot(aid, c["post_gap_min"], c["daily_cap"], parse_times(c.get("post_times"))))
             p = {"id": secrets.token_hex(8), "user": ctx.uid(), "job": job["id"], "clip": clip["id"], "creator": job["creator"],
                  "account": aid, "account_name": acc["name"], "platform": acc["platform"], "status": "scheduled",
                  "due_at": due, "created": time.time(), "title": clip.get("title") or clip.get("hook") or "Clip",
@@ -123,16 +128,48 @@ def enqueue(job, clip, account_ids, now=False) -> list:
     return made
 
 
+def schedule_many(pairs, account_ids, start: float, gap_min: int) -> dict:
+    """Many clips, one after another: the best (highest viral chance) first at `start`, then one every `gap_min`
+    minutes. A clip already scheduled or posted to an account is skipped there and does not take a time."""
+    picked = []
+    for jid, cid in pairs:
+        job = jobs.get(jid)
+        clip = next((c for c in (job or {}).get("clips", []) if c["id"] == cid and c.get("status") == "done"), None)
+        if clip:
+            picked.append((job, clip))
+    picked.sort(key=lambda jc: -int(jc[1].get("score") or 0))
+    slot, queued, skipped = 0, 0, 0
+    first = last = None
+    for job, clip in picked:
+        when = max(time.time(), start) + slot * gap_min * 60
+        made = enqueue(job, clip, account_ids, at=when)
+        if made:
+            slot += 1
+            queued += len(made)
+            first, last = first or when, when
+        else:
+            skipped += 1
+    return {"queued": queued, "clips": slot, "skipped": skipped, "first": first, "last": last}
+
+
 def on_clip_ready(job, clip):
     """Called once when a clip first finishes rendering."""
     c = creators.get(job["creator"])
-    if not c or not c["autopost"] or not c["accounts"]:
+    if c and c["autopost"] and c["accounts"]:
+        if clip.get("score", 0) < c["post_min_score"]:
+            return  # includes hand-made clips (score 0): those wait for you to press Post
+        made = enqueue(job, clip, c["accounts"])
+        if made:
+            creators.log(c["id"], f"Queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
         return
-    if clip.get("score", 0) < c["post_min_score"]:
-        return  # includes hand-made clips (score 0): those wait for you to press Post
-    made = enqueue(job, clip, c["accounts"])
-    if made:
-        creators.log(c["id"], f"Queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
+    # No source rule: the auto-post from the Accounts page, for every video.
+    s = accounts.settings()
+    ids = [a for a in s.get("autopost_accounts") or [] if accounts.get(a)]
+    if not s.get("autopost") or not ids:
+        return
+    if clip.get("score", 0) < int(s.get("autopost_min", 70)):
+        return
+    enqueue(job, clip, ids, times=s.get("autopost_times") or "09:00, 13:00, 19:00")
 
 
 def _caption(clip, creator):
@@ -147,8 +184,12 @@ def _smart_text(job, clip, platform, creator):
     from . import brain
     try:
         made = clip.setdefault("post_text", {})
-        if made.get(platform):               # written already, or edited by hand on the clip: always used
-            return made[platform]
+        mine = made.get(platform) or {}
+        if mine.get("title") or mine.get("caption"):   # written already, or edited by hand on the clip: always used
+            return mine
+        made.pop(platform, None)             # an empty one (saved by an older version) means "use the clip's own text"
+        if clip.get("text_by") == "you":     # the person wrote the title and description: those are what goes out
+            return None
         if not accounts.settings().get("smart_captions", True) or platform not in brain.PLATFORM_GUIDE:
             return None
         if platform not in made:

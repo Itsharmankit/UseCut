@@ -46,9 +46,6 @@ GAMES: list[tuple[str, list[str], list[str]]] = [
     ("Grand Theft Auto: San Andreas", ["grand theft auto san andreas", "gta sa"], ["GTA", "SanAndreas"]),
 ]
 
-# for a stream whose game nobody can name
-GENERIC = ["Gaming", "Gameplay", "GamingClips", "StreamHighlights"]
-
 # longest word first, so "gta 6" is read before "gta"
 _ALIASES: list[tuple[str, str, list[str]]] = sorted(
     ((alias, name, tags) for name, aliases, tags in GAMES for alias in aliases),
