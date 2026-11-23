@@ -367,6 +367,8 @@ def request_render(jid, cid, changes: dict):
         new["style"] = DEFAULTS["style"]
     if new.get("layout") not in render.LAYOUTS:
         new["layout"] = DEFAULTS["layout"]
+    new.pop("facecam", None)              # a re-make looks for the webcam again, on the clip as it is now
+    clip.pop("facecam", None)
     clip.update(new, status="queued")
     save(job)
     _q.put(("clip", jid, cid))
@@ -383,6 +385,9 @@ def render_one(job, clip, words):
         src = Path(clip["src"]) if clip.get("src") else Path(job["source_path"])
         if not clip.get("src"):
             clip["end"] = min(clip["end"], job["duration"])
+        if clip.get("layout") == "gameplay" and "facecam" not in clip:
+            # looked for on this clip's own stretch; None is kept too, so it is not looked for again
+            clip["facecam"] = _facecam(job, clip["start"] - off, clip["end"] - off, str(src))
         local = dict(clip, start=clip["start"] - off, end=clip["end"] - off, hook=roman.to_roman(clip.get("hook") or ""))
         try:                                     # caption position and size from Settings, Captions
             from . import accounts
@@ -532,18 +537,19 @@ def _covers(words: list, start: float, end: float) -> bool:
     return len(inside) >= 25 * minutes and inside[-1]["s"] >= start + 0.85 * (end - start)
 
 
-def _facecam(job) -> list | None:
-    """Where the webcam is in the source: once for the whole video, for every clip of it.
+def _facecam(job, start=None, end=None, path=None) -> list | None:
+    """Where the webcam is in the source, for one clip (start, end in seconds of `path`).
 
-    Only a sure answer is used. A box that is a scoreboard drawn over the game would
-    put a picture of a scoreboard in the corner of the clip. One frame is also shown to
-    the AI, which tells a person from a game character better than any measurement can;
-    what it says is measured again on the picture, so it cannot do any harm."""
-    path = job.get("source_path")
+    It is looked for per clip: a streamer can move or resize the webcam, or go full-screen
+    camera, during a stream. Only a sure answer is used. A box that is a scoreboard drawn
+    over the game would put a picture of a scoreboard in the corner of the clip. A few
+    frames are also shown to the AI, which tells a person from a game character better
+    than any measurement can; what it says is put onto the picture's real borders."""
+    path = path or job.get("source_path")
     if not path or not Path(path).is_file():
         return None
     try:
-        box = facecam.detect(path, ask=brain.look_for_facecam)
+        box = facecam.detect(path, ask=brain.look_for_facecam, start=start, end=end)
     except Exception:  # noqa: BLE001 - a missing facecam is not a failure
         return None
     if not box or box.get("conf") != "high":
@@ -572,7 +578,6 @@ def _run_job(job):
         job["game"] = game
     t0 = time.time()
     notes = []
-    face = False       # where the webcam is in the source, found once; False means not looked for yet
     usage.set_context(job["creator"], job["title"] or src.get("name"))
     resuming = bool(job.pop("resume", False)) and (d / "words.json").is_file()
     if resuming:   # after a restart: keep the transcript parts, clips and AI answers already made, and carry on
@@ -745,15 +750,9 @@ def _run_job(job):
     spare = None    # the best moment left out for being under the minimum viral chance, times in the whole video
 
     def add_clip(c):
-        nonlocal face
         c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
                  captions=o.get("captions", True), status="queued", version=0)
-        # Only the gameplay layout uses a webcam, so it is only looked for then, and only once: a
-        # stream with no webcam is not looked for again on every clip of it.
-        if o["layout"] == "gameplay" and face is False:
-            face = _facecam(job)
-        if face:
-            c["facecam"] = face
+        # The webcam (gameplay layout only) is looked for when the clip is rendered, on the clip's own stretch.
         job["clips"].append(c)
         futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
 

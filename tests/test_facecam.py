@@ -97,6 +97,14 @@ try:
         got = brain.look_for_facecam(b"jpeg")
     check("the box in the model's answer is read", [round(v, 2) for v in (got["box"] or ())],
           [0.71, 0.20, 0.29, 0.38])
+    with patch.object(_ai, "see", return_value=("CAM x=677 y=0% w=322% h=385%", 0, 0)):
+        got = brain.look_for_facecam(b"jpeg")
+    check("an answer on a 0-1000 grid is read as one", [round(v, 3) for v in (got["box"] or ())],
+          [0.677, 0.0, 0.322, 0.385])
+    with patch.object(_ai, "see", return_value=("CAM x=677 y=2 h=385 w=323", 0, 0)):
+        got = brain.look_for_facecam(b"jpeg")
+    check("values out of order are read by name", [round(v, 3) for v in (got["box"] or ())],
+          [0.677, 0.002, 0.323, 0.385])
     with patch.object(_ai, "see", return_value=("NO CAM", 0, 0)):
         check("'no cam' is read as no webcam", brain.look_for_facecam(b"jpeg"), {"looked": True, "box": None})
     with patch.object(_ai, "see", return_value=("I am a text model.", 0, 0)):
