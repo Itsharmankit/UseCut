@@ -107,7 +107,7 @@ _by_user: dict = {}                       # user -> {job id: job}: listing one p
 _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
-DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
+DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "crop", "quality": 720,
             "range_start": None, "range_end": None, "captions": True, "min_score": 70,
             "per_hour": 0}         # above 0: the number of clips follows the video's length (10 an hour, a 10-hour video: 100)
 

@@ -94,7 +94,9 @@ def install_fonts():
             shutil.copyfile(f, config.FONTS_DIR / f.name)
 
 
-LAYOUTS = {"blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fill", "crop": "Fill the screen (centre crop)",
+# Every layout fills the whole 9:16 frame. The old blurred-fill layouts ("blur", "zoom") are gone: clips that still
+# ask for them are made full screen instead.
+LAYOUTS = {"crop": "Fill the screen (centre crop)",
            "gameplay": "Gameplay fills the screen, facecam in the corner"}
 
 
@@ -127,8 +129,8 @@ def _groups(words, per):
 
 def geometry(src_w, src_h, layout):
     """Where the video sits in the 1080x1920 frame, and where hook and captions go."""
-    if src_h >= src_w and layout != "crop":
-        layout = "crop"  # already vertical or square: nothing to gain from a blurred fill
+    if layout not in LAYOUTS or (src_h >= src_w and layout != "crop"):
+        layout = "crop"  # always fill the whole frame: no blurred bars
     if layout == "blur":
         fg_h = min(H, int(round(W * src_h / src_w / 2)) * 2)
     elif layout == "zoom":
@@ -308,7 +310,7 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names."""
     out_dir.mkdir(parents=True, exist_ok=True)
     start, end = clip["start"], clip["end"]
-    layout, fg_h, hook_y, cap_y = geometry(src_w, src_h, clip.get("layout", "blur"))
+    layout, fg_h, hook_y, cap_y = geometry(src_w, src_h, clip.get("layout", "crop"))
     face = clip.get("facecam")
     if layout == "gameplay" and not (face and len(face) == 4):
         layout = "crop"     # no webcam found: the game fills the screen, which is still the right shape

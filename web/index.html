@@ -346,9 +346,9 @@ const opt = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}" ${Str
 
 /* ---------------------------------------------------------------- state and routes */
 const S = {status: null, jobs: [], creators: [], accounts: [], v: "", view: "studio", tab: "", ov: null, prefs: null, apps: null, setupOpen: "", filter: "",
-           opts: {style: "bounce", layout: "blur", max_clips: 6, per_hour: 0, min_score: 70, creator: ""}};
+           opts: {style: "bounce", layout: "crop", lv: 1, max_clips: 6, per_hour: 0, min_score: 70, creator: ""}};
 const VIEWS = [["studio", "Studio"], ["clips", "Clips"], ["sources", "Sources"], ["schedule", "Schedule"], ["accounts", "Accounts"], ["settings", "Settings"]];
-try { Object.assign(S.opts, JSON.parse(localStorage.getItem("uc-opts") || "{}")); } catch {}
+try { const o = JSON.parse(localStorage.getItem("uc-opts") || "{}"); if (!o.lv) o.layout = "crop"; Object.assign(S.opts, o, {lv: 1}); } catch {}
 
 function fromPath() {
   const p = location.pathname.replace(/\/+$/, "").split("/").slice(2);
@@ -420,7 +420,7 @@ function vStudio() {
 const clipCount = v => String(v).startsWith("h") ? {per_hour: +String(v).slice(1), max_clips: 6} : {per_hour: 0, max_clips: +v};
 function saveOpts() {
   if (!$("#o_style")) return;
-  S.opts = {style: $("#o_style").value, layout: $("#o_layout").value, ...clipCount($("#o_max").value), min_score: +$("#o_min").value, creator: $("#o_creator").value};
+  S.opts = {lv: 1, style: $("#o_style").value, layout: $("#o_layout").value, ...clipCount($("#o_max").value), min_score: +$("#o_min").value, creator: $("#o_creator").value};
   try { localStorage.setItem("uc-opts", JSON.stringify(S.opts)); } catch {}
 }
 function jobRow(j) {
@@ -493,6 +493,9 @@ function openClip(jid, cid) {
       <div class="sec"><h3>On the video</h3>
         <label class="f">Top text<input type="text" id="t_hook" maxlength="60" value="${esc(c.hook || "")}" placeholder="The big text at the top of the clip">
           <span class="hint">Shown big at the top of the clip. Leave it empty for none. Up to 60 characters.</span></label>
+        <div class="row" style="margin-top:8px;gap:8px">
+          <button type="button" class="btn sm" data-act="aihook" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.refresh}<span>Write with AI</span></button>
+          <button type="button" class="btn sm ghost" data-act="clearhook">${IC.x}<span>Remove top text</span></button></div>
         <div style="font-size:13px;font-weight:600;margin:12px 0 6px">Caption style</div>
         <div class="stylepick" id="spick">${styles.map(([k, l]) => `<button type="button" data-s="${esc(k)}" class="${k === c.style ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
         <button class="btn sm pri" style="margin-top:12px" data-act="rerender" data-j="${esc(j.id)}" data-c="${esc(c.id)}">${IC.refresh}Save and re-make the video</button>
@@ -882,6 +885,17 @@ document.addEventListener("click", async e => {
     if (a === "deljob") { if (!confirm("Delete this video and all its clips?")) return; await send("/api/bulk/delete", {videos: [d.j]}); toast("Deleted."); return sync(true); }
     if (a === "delclip") { if (!confirm("Delete this clip?")) return; await api(`/api/jobs/${d.j}/clips/${d.c}`, {method: "DELETE"}); closeModal(); toast("Clip deleted."); return sync(true); }
     if (a === "aiwrite") return aiWrite(d.j, d.c, b);
+    if (a === "clearhook") { $("#t_hook").value = ""; toast("Top text removed. Press Save and re-make the video to apply it."); return; }
+    if (a === "aihook") {
+      const lbl = b.lastChild; b.disabled = true; lbl.textContent = "Writing…";
+      try {
+        const r = await send(`/api/jobs/${d.j}/clips/${d.c}/hook`);
+        $("#t_hook").value = r.hook || "";
+        toast(r.hook ? "AI wrote the top text. Change it if you like, then press Save and re-make the video."
+                     : "AI thinks this clip is better without top text, so the box is empty. Press Save and re-make the video to apply it.");
+      } finally { b.disabled = false; lbl.textContent = "Write with AI"; }
+      return;
+    }
     if (a === "savetext") { b.disabled = true; try { await saveText(d.j, d.c); } finally { b.disabled = false; } return; }
     if (a === "rerender") {
       const s = $("#spick button.on")?.dataset.s, hook = $("#t_hook").value.replace(/\s+/g, " ").trim();
