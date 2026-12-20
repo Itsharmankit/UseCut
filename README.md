@@ -40,7 +40,7 @@ installs it for you, it should ask you where to put it first ([AGENTS.md](AGENTS
 On Windows:
 
 ```bash
-git clone <this repository> C:\usecut
+git clone https://github.com/Itsharmankit/UseCut.git C:\usecut
 ```
 
 ```bash
@@ -50,7 +50,7 @@ cd C:\usecut
 On a Mac or Linux:
 
 ```bash
-git clone <this repository> ~/usecut
+git clone https://github.com/Itsharmankit/UseCut.git ~/usecut
 ```
 
 ```bash
@@ -197,13 +197,19 @@ queue tests against it, then removes it. It needs no keys and never touches real
 - Passwords are stored only as salted scrypt hashes. Sessions are random tokens stored hashed; cookies are HTTP-only.
 - Every route works out who is asking from the session, never from the request, so users only reach their own data.
 - Only known video sites are fetched, and text from videos is treated as data when it is shown to the AI.
-- Found a problem? Please report it privately through the repository's security advisories instead of opening a
+- Found a problem? Please report it privately, as [SECURITY.md](SECURITY.md) explains, instead of opening a
   public issue.
 
 ## Using it responsibly
 
 Clip videos you made, or have permission to use. You are responsible for the rights to what you download, clip and
 post, and for following the terms of the sites you fetch from and post to.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to get started,
+[AGENTS.md](AGENTS.md) is a map of the code, and everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Licence
 
