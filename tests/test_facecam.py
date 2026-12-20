@@ -16,6 +16,7 @@ def check(n, got, want=True):
 work = tempfile.mkdtemp(prefix="pc-facecam-work-")
 FRAMES = "100"          # four seconds at 25 frames. Noise does not compress, so the picture stays small.
 NOISE = "nullsrc=s=1280x720:r=25,noise=alls=24:allf=t"
+MOVING_NO_CAMERA = "color=c=gray:s=1280x720:r=25,noise=alls=24:allf=t"
 
 
 def make(name, extra, where="0:0"):
@@ -51,7 +52,7 @@ try:
 
     # ---- a video with no webcam in it: nothing that stays still, so nothing is found
     plain = os.path.join(work, "plain.mp4")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", NOISE, "-frames:v", FRAMES,
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", MOVING_NO_CAMERA, "-frames:v", FRAMES,
                     "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", plain], check=True)
     check("a video with nothing still in it finds no webcam", (facecam.detect(plain) or {}).get("conf", "none"), "none")
 
